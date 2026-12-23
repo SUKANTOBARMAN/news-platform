@@ -1,17 +1,198 @@
-/**
- * ArticleDetail — একটা নির্দিষ্ট আর্টিকেলের পূর্ণ পেজ — ব্লক-এডিটর কনটেন্ট রেন্ডার, কমেন্ট, related articles
- * (Module 6)
- *
- * STUB — এখানে এখনো কোনো UI নেই।
- *
- * লেখা শেষ হলে src/App.tsx-এ route যোগ করতে ভুলো না:
- *   <Route path="..." element={<ArticleDetailPage />} />
- */
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import "@/pages/public/articleDetail.css";
+
+import ArticleContentRenderer from "@/components/common/ArticleContentRenderer";
+import BookmarkButton from "@/components/common/BookmarkButton";
+import CommentForm from "@/components/common/CommentForm";
+import ErrorMessage from "@/components/common/ErrorMessage";
+import InstitutionBadge from "@/components/common/InstitutionBadge";
+import Loading from "@/components/common/Loading";
+import PollWidget from "@/components/common/PollWidget";
+import ReactionBar from "@/components/common/ReactionBar";
+import TrendingWidget from "@/components/common/TrendingWidget";
+import ImageLightbox from "@/components/common/ImageLightbox";
+import PaywallGate from "@/components/common/PaywallGate";
+import { useCurrentUser } from "@/hooks/useAuth";
+import { useArticle, useComments } from "@/hooks/useArticles";
+import { useAddComment, useDeleteComment } from "@/hooks/useEngagement";
+import { useCorrections } from "@/hooks/useIntegrity";
+import { useArticlePoll } from "@/hooks/usePolls";
+import { estimateReadingMinutes, formatDateTime } from "@/lib/utils";
+
 export default function ArticleDetailPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const { data: article, isLoading, isError, error } = useArticle(slug ?? "");
+  const { data: comments, refetch: refetchComments } = useComments(slug ?? "");
+  const { data: currentUser } = useCurrentUser();
+  const { data: corrections } = useCorrections(article?.id ?? 0);
+  const { data: articlePoll } = useArticlePoll(article?.id ?? 0);
+
+  const [heroOpen, setHeroOpen] = useState(false);
+
+  const addCommentMutation = useAddComment(slug ?? "", article?.id ?? 0);
+  const deleteCommentMutation = useDeleteComment(slug ?? "");
+
+  function handleAddComment(body: string) {
+    addCommentMutation.mutate({ body }, { onSuccess: () => refetchComments() });
+  }
+
+  function handleDeleteComment(commentId: number) {
+    deleteCommentMutation.mutate(commentId, { onSuccess: () => refetchComments() });
+  }
+
+  if (isLoading) return <Loading />;
+
+  if (isError) {
+    // @ts-expect-error axios error shape
+    const status = error?.response?.status;
+    if (status === 402) {
+      return (
+        <ErrorMessage message="এই আর্টিকেল পড়তে সাবস্ক্রাইব করতে হবে অথবা এই মাসের ফ্রি লিমিট শেষ হয়ে গেছে।" />
+      );
+    }
+    return <ErrorMessage message="আর্টিকেল পাওয়া যায়নি।" />;
+  }
+
+  if (!article) return null;
+
+  const significantCorrections = corrections?.filter((c) => c.is_significant) ?? [];
+  const readingMinutes = estimateReadingMinutes(article.rich_content);
+  const byline = article.custom_byline || "নিজস্ব প্রতিবেদক";
+
   return (
-    <div>
-      <h2>ArticleDetail</h2>
-      <p>TODO: এই পেজ ইমপ্লিমেন্ট করো।</p>
+    <div className="article-detail-layout">
+      <article className="article-page">
+        <header className="article-page-header">
+          {article.kicker && <p className="article-kicker">{article.kicker}</p>}
+          {article.institution_name && (
+            <div className="ad-institution">
+              <InstitutionBadge name={article.institution_name} slug={article.institution_slug ?? null} />
+            </div>
+          )}
+          <h1 className="article-headline">{article.headline}</h1>
+          {article.sub_headline && <p className="article-subheadline">{article.sub_headline}</p>}
+          {article.excerpt && <p className="article-excerpt">{article.excerpt}</p>}
+
+          <div className="article-byline-row">
+            <span className="byline-name">{byline}</span>
+            {article.location && (
+              <>
+                <span className="byline-separator">•</span>
+                <span className="byline-location">{article.location}</span>
+              </>
+            )}
+            {article.published_at && (
+              <>
+                <span className="byline-separator">•</span>
+                <span>{formatDateTime(article.published_at)}</span>
+              </>
+            )}
+            <span className="byline-separator">•</span>
+            <span>{readingMinutes} মিনিট পড়ার সময়</span>
+          </div>
+
+          <div className="article-stats-row">
+            <span>{article.view_count} বার পঠিত</span>
+            <span>{article.comment_count} মন্তব্য</span>
+            {currentUser && <BookmarkButton articleId={article.id} />}
+          </div>
+        </header>
+
+        {significantCorrections.length > 0 && (
+          <div className="correction-banner">
+            <strong>⚠️ সংশোধনী:</strong>
+            {significantCorrections.map((c) => (
+              <p key={c.id}>
+                {c.editor_note}
+                {c.original_text && c.corrected_text && (
+                  <span className="correction-diff">
+                    {" "}
+                    ("{c.original_text}" থেকে "{c.corrected_text}" করা হয়েছে)
+                  </span>
+                )}
+                <span className="correction-banner-time"> — {formatDateTime(c.published_at)}</span>
+              </p>
+            ))}
+          </div>
+        )}
+
+        {article.featured_image_url && (
+          <figure className="article-hero-image">
+            <img
+              src={article.featured_image_url}
+              alt={article.featured_image_alt ?? article.headline}
+              onClick={() => setHeroOpen(true)}
+              style={{
+                cursor: "zoom-in",
+                objectPosition: `${article.featured_image_focal_x ?? 50}% ${article.featured_image_focal_y ?? 50}%`,
+              }}
+            />
+            {article.featured_image_caption && (
+              <figcaption>{article.featured_image_caption}</figcaption>
+            )}
+          </figure>
+        )}
+
+        {heroOpen && article.featured_image_url && (
+          <ImageLightbox
+            images={[
+              {
+                src: article.featured_image_url,
+                alt: article.featured_image_alt ?? article.headline,
+                caption: article.featured_image_caption ?? "",
+                credit: "",
+              },
+            ]}
+            startIndex={0}
+            onClose={() => setHeroOpen(false)}
+          />
+        )}
+
+        <div className="article-body">
+          <ArticleContentRenderer content={article.rich_content as never} />
+          {article.is_locked && <PaywallGate reason={article.locked_reason} />}
+        </div>
+
+        {articlePoll && <PollWidget poll={articlePoll} />}
+
+        {currentUser && <ReactionBar articleId={article.id} />}
+
+        <section className="comments-section">
+          <h3>মন্তব্য ({comments?.length ?? 0})</h3>
+
+          {currentUser ? (
+            <CommentForm onSubmit={handleAddComment} isSubmitting={addCommentMutation.isPending} />
+          ) : (
+            <p className="login-prompt">
+              মন্তব্য করতে <a href="/login">লগইন করো</a>
+            </p>
+          )}
+
+          {comments?.map((comment) => (
+            <div key={comment.id} className="comment">
+              <p>{comment.body}</p>
+              <div className="comment-footer">
+                <span className="comment-meta">{formatDateTime(comment.created_at)}</span>
+                {currentUser?.id === comment.user_id && (
+                  <button
+                    className="link-button comment-delete"
+                    onClick={() => handleDeleteComment(comment.id)}
+                    disabled={deleteCommentMutation.isPending}
+                  >
+                    ডিলিট
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {comments?.length === 0 && <p className="no-comments">এখনো কোনো মন্তব্য নেই — প্রথম মন্তব্যটা করো!</p>}
+        </section>
+      </article>
+      <aside className="article-detail-sidebar">
+        <TrendingWidget />
+      </aside>
     </div>
   );
 }

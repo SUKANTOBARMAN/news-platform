@@ -1,14 +1,32 @@
-/**
- * Module 3 — Global UI, Pages & Settings
- * react-query hook (useQuery/useMutation) এখানে লিখবে -- api/settings.ts-এর ফাংশন wrap করে।
- *
- * STUB — এখানে এখনো কোনো hook নেই।
- *
- * উদাহরণ প্যাটার্ন (দেখো hooks/useUser.ts):
- *   export function useSettings(id: number) {
- *     return useQuery({ queryKey: ["settings", id], queryFn: () => getX(id) });
- *   }
- */
+import { useQuery } from "@tanstack/react-query";
 
-// TODO: Settings মডিউলের hook লেখো
-export {};
+import { getMenuBySlug, getPageBySlug, listPublicSettings } from "@/api/settings";
+
+export function usePublicSettings() {
+  return useQuery({
+    queryKey: ["publicSettings"],
+    queryFn: listPublicSettings,
+    staleTime: 5 * 60_000, // সাইট সেটিংস কম বদলায়, ৫ মিনিট cache যথেষ্ট
+  });
+}
+
+export function usePage(slug: string) {
+  return useQuery({
+    queryKey: ["page", slug],
+    queryFn: () => getPageBySlug(slug),
+    enabled: !!slug,
+  });
+}
+
+export function useMenu(slug: string) {
+  return useQuery({
+    queryKey: ["menu", slug],
+    queryFn: () => getMenuBySlug(slug),
+  });
+}
+
+/** সেটিং-লিস্ট থেকে নির্দিষ্ট key-এর ভ্যালু বের করার হেল্পার */
+export function useSettingValue(key: string): string | null {
+  const { data: settings } = usePublicSettings();
+  return settings?.find((s) => s.key === key)?.value ?? null;
+}

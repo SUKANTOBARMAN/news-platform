@@ -1,14 +1,33 @@
-/**
- * Module 5 — Taxonomy & Discovery
- * react-query hook (useQuery/useMutation) এখানে লিখবে -- api/taxonomy.ts-এর ফাংশন wrap করে।
- *
- * STUB — এখানে এখনো কোনো hook নেই।
- *
- * উদাহরণ প্যাটার্ন (দেখো hooks/useUser.ts):
- *   export function useTaxonomy(id: number) {
- *     return useQuery({ queryKey: ["taxonomy", id], queryFn: () => getX(id) });
- *   }
- */
+import { useQuery } from "@tanstack/react-query";
 
-// TODO: Taxonomy মডিউলের hook লেখো
-export {};
+import { getCategoryBySlug, listCategories, listTags } from "@/api/taxonomy";
+
+export function useCategories(topLevelOnly = false) {
+  return useQuery({
+    queryKey: ["categories", topLevelOnly],
+    queryFn: () => listCategories(topLevelOnly),
+  });
+}
+
+export function useCategory(slug: string) {
+  return useQuery({
+    queryKey: ["category", slug],
+    queryFn: () => getCategoryBySlug(slug),
+    enabled: !!slug,
+  });
+}
+
+export function useTags() {
+  return useQuery({
+    queryKey: ["tags"],
+    queryFn: listTags,
+  });
+}
+
+/** পুরো ক্যাটাগরি ট্রি (parent+child সব) -- নেভিগেশন ড্রপডাউনের জন্য দরকার। */
+export function useAllCategoriesTree() {
+  return useQuery({
+    queryKey: ["categories", "all"],
+    queryFn: () => listCategories(false),
+  });
+}

@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+
 from app.api.deps import get_db
 from app.models.user import Permission, Role, User
 from app.schemas.user import (
@@ -23,6 +24,7 @@ from app.schemas.user import (
     RoleDetailOut,
     UserOut,
 )
+from app.services.activity_log_service import log_activity
 
 router = APIRouter()
 
@@ -81,6 +83,10 @@ def assign_role(user_id: int, payload: AssignRoleIn, db: Session = Depends(get_d
 
     if role not in user.roles:
         user.roles.append(role)
+        log_activity(
+            db, actor_id=None, action="role.assigned",
+            entity_type="User", entity_id=user_id, new_data={"role_id": role.id, "role_name": role.name},
+        )
         db.commit()
         db.refresh(user)
     return user
@@ -93,6 +99,20 @@ def remove_role(user_id: int, role_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="ইউজার পাওয়া যায়নি")
 
     user.roles = [r for r in user.roles if r.id != role_id]
+    log_activity(
+        db, actor_id=None, action="role.removed",
+        entity_type="User", entity_id=user_id, old_data={"role_id": role_id},
+    )
+    db.commit()
+    db.refresh(user)
+    return user
+
+@router.patch("/{user_id}/journalist-status", response_model=UserOut)
+def toggle_journalist_status(user_id: int, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.id == user_id))
+    if not user:
+        raise HTTPException(status_code=404, detail="ইউজার পাওয়া যায়নি")
+    user.is_journalist = not user.is_journalist
     db.commit()
     db.refresh(user)
     return user

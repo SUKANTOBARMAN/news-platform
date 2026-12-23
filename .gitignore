@@ -10,15 +10,41 @@ backend/.mypy_cache/
 backend/.ruff_cache/
 backend/htmlcov/
 backend/.coverage
+backend/uploads/
 
 # Frontend
 frontend/node_modules/
 frontend/dist/
 frontend/.env
 frontend/.env.local
+frontend/.vite/
+frontend/coverage/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Secrets (root and any folder)
+.env
+.env.*
+!.env.example
+
+# Data, backups, generated outputs
+*.sql
+*.sql.gz
+*.dump
+*.zip
+project-info-*.txt
+route-audit-*.txt
+mysql_data/
+redis_data/
+
+# Python (anywhere)
+*.pyc
+*.pyo
 
 # OS / Editor
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
 *.log

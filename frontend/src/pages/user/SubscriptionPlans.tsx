@@ -1,17 +1,58 @@
-/**
- * SubscriptionPlans — প্ল্যান তুলনা ও সাবস্ক্রিপশন কেনার পেজ
- * (Module 8)
- *
- * STUB — এখানে এখনো কোনো UI নেই।
- *
- * লেখা শেষ হলে src/App.tsx-এ route যোগ করতে ভুলো না:
- *   <Route path="..." element={<SubscriptionPlansPage />} />
- */
+import { useNavigate } from "react-router-dom";
+import "@/pages/public/billing.css"
+import ErrorMessage from "@/components/common/ErrorMessage";
+import Loading from "@/components/common/Loading";
+import PlanCard from "@/components/common/PlanCard";
+import { useMySubscription, useSubscribe } from "@/hooks/useBilling";
+import { usePlans } from "@/hooks/useBilling";
+
 export default function SubscriptionPlansPage() {
+  const { data: plans, isLoading, isError } = usePlans();
+  const { data: mySubscription } = useMySubscription();
+  const subscribeMutation = useSubscribe();
+  const navigate = useNavigate();
+
+  function handleSubscribe(planId: number) {
+    subscribeMutation.mutate(
+      { planId },
+      {
+        onSuccess: () => navigate("/checkout"),
+      },
+    );
+  }
+
+  if (isLoading) return <Loading />;
+  if (isError) return <ErrorMessage />;
+
   return (
     <div>
-      <h2>SubscriptionPlans</h2>
-      <p>TODO: এই পেজ ইমপ্লিমেন্ট করো।</p>
+      <h2>সাবস্ক্রিপশন প্ল্যান</h2>
+      <p>আনলিমিটেড আর্টিকেল, বিজ্ঞাপন-মুক্ত পড়ার অভিজ্ঞতা পেতে সাবস্ক্রাইব করো।</p>
+
+      {mySubscription && mySubscription.status === "active" && (
+        <div className="info-banner">
+          তোমার একটা সক্রিয় সাবস্ক্রিপশন আছে ({mySubscription.plan.name})।{" "}
+          <a href="/checkout">দেখো</a>
+        </div>
+      )}
+
+      {subscribeMutation.isError && (
+        <p className="form-error">সাবস্ক্রাইব করা যায়নি — হয়তো আগে থেকেই একটা সক্রিয় প্ল্যান আছে।</p>
+      )}
+
+      <div className="plans-grid">
+        {plans?.map((plan) => (
+          <PlanCard
+            key={plan.id}
+            plan={plan}
+            onSubscribe={handleSubscribe}
+            isSubscribing={subscribeMutation.isPending}
+            isCurrentPlan={mySubscription?.plan_id === plan.id && mySubscription.status === "active"}
+          />
+        ))}
+      </div>
+
+      {plans && plans.length === 0 && <p>এখনো কোনো প্ল্যান যোগ করা হয়নি।</p>}
     </div>
   );
 }

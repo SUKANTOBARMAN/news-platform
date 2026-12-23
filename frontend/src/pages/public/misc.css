@@ -1,0 +1,135 @@
+/* ── Search ── */
+.search-form { display: flex; gap: 0.5rem; max-width: 500px; margin-bottom: 1.5rem; }
+.search-form input { flex: 1; padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; }
+.search-result-count { color: #555; font-size: 0.9rem; margin-bottom: 1rem; }
+
+/* ── Bookmarks ── */
+.bookmarks-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+.bookmark-item { background: white; padding: 1rem 1.5rem; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; }
+.bookmark-folder { font-weight: bold; font-size: 0.875rem; }
+.bookmark-date { font-size: 0.75rem; color: #888; margin: 0.25rem 0; }
+.bookmark-note { font-size: 0.875rem; color: #555; }
+.bookmark-article-id { font-size: 0.75rem; color: #aaa; }
+
+/* ── Privacy settings ── */
+.privacy-settings { max-width: 700px; }
+.privacy-section { background: white; padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; }
+.privacy-danger-zone { border: 1px solid #f8d7da; }
+.exports-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.export-item { display: flex; gap: 1rem; align-items: center; font-size: 0.875rem; }
+.deletion-status { margin: 0.75rem 0; }
+.deletion-form { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+.deletion-form textarea { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.deletion-form-actions { display: flex; gap: 0.75rem; }
+
+/* ── Secure tips ── */
+.tip-confirmation { max-width: 500px; margin: 2rem auto; text-align: center; background: white; padding: 2rem; border-radius: var(--radius-md); }
+.tracking-code-box { background-color: var(--color-ink); color: white; padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.9rem; word-break: break-all; margin: 1rem 0; }
+.tip-hint { font-size: 0.85rem; }
+.tip-privacy-note { background-color: var(--color-info-bg); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem; }
+
+/* ── Fact checks ── */
+.factchecks-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+.factcheck-card { background: white; padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid #ccc; }
+.rating-badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 0.5rem; }
+.rating-true .rating-badge, .rating-mostly_true .rating-badge { background-color: #d4edda; color: #2e7d32; }
+.rating-half_true .rating-badge { background-color: #fff3cd; color: #856404; }
+.rating-false .rating-badge, .rating-mostly_false .rating-badge { background-color: #f8d7da; color: #721c24; }
+.rating-misleading .rating-badge, .rating-unverifiable .rating-badge { background-color: #e2e3e5; color: #383d41; }
+.claimant { font-size: 0.85rem; color: #888; font-style: italic; }
+.factcheck-date { font-size: 0.75rem; color: #999; }
+
+.cms-page { background: white; padding: 2rem; border-radius: var(--radius-md); max-width: 700px; }
+.cms-page-body { line-height: 1.8; margin-top: 1rem; }
+
+/* ── Puzzles ── */
+.puzzle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.puzzle-card { background: white; padding: 1.5rem; border-radius: var(--radius-md); text-align: center; box-shadow: var(--shadow-sm); }
+.puzzle-icon { font-size: 2.5rem; }
+.puzzle-meta { display: flex; justify-content: center; gap: 0.75rem; margin-top: 0.5rem; font-size: 0.8rem; color: #888; }
+.difficulty-badge { padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; }
+.difficulty-easy { background-color: #d4edda; color: #2e7d32; }
+.difficulty-medium { background-color: #fff3cd; color: #856404; }
+.difficulty-hard { background-color: #f8d7da; color: #721c24; }
+.puzzle-play { max-width: 600px; }
+.puzzle-progress { color: #888; font-size: 0.875rem; }
+.puzzle-question-card { background: white; padding: 2rem; border-radius: var(--radius-md); margin: 1rem 0; }
+.puzzle-options { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+.puzzle-option-button { background: #f9f9f9; border: 2px solid #ccc; padding: 0.8rem 1rem; border-radius: 6px; cursor: pointer; text-align: left; }
+.puzzle-option-button:hover { border-color: var(--color-ink); }
+.option-selected { background-color: var(--color-ink); color: white; border-color: var(--color-ink); }
+.puzzle-navigation { text-align: center; margin-top: 1.5rem; }
+.puzzle-result { text-align: center; max-width: 500px; margin: 3rem auto; background: white; padding: 2.5rem; border-radius: var(--radius-md); }
+.puzzle-score { font-size: 2.5rem; font-weight: bold; color: var(--color-accent); }
+.quiz-create-form { max-width: 700px; }
+.question-editor { background-color: #f9f9f9; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.question-editor input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.option-editor-row { display: flex; align-items: center; gap: 0.5rem; }
+.option-editor-row input[type="text"] { flex: 1; padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
+.small-button { align-self: flex-start; font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+
+/* ── Events ── */
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.event-card { background: white; padding: 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: block; }
+.event-time { color: #555; font-size: 0.875rem; }
+.event-venue { font-size: 0.875rem; color: #888; }
+.badge-virtual { display: inline-block; background-color: var(--color-info-bg); color: var(--color-info); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-top: 0.25rem; }
+.event-price-range { margin-top: 0.5rem; font-weight: bold; color: var(--color-ink); }
+.event-detail { background: white; padding: 2rem; border-radius: var(--radius-md); max-width: 700px; }
+.event-meta { display: flex; flex-direction: column; gap: 0.5rem; color: #555; margin: 1rem 0; }
+.ticket-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.ticket-tier-card { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 1rem; border: 2px solid #ccc; border-radius: var(--radius-md); background: white; cursor: pointer; }
+.tier-selected { border-color: var(--color-accent); background-color: #fef8f9; }
+.tier-sold-out { opacity: 0.5; cursor: not-allowed; }
+.tier-name { font-weight: bold; }
+.tier-price { font-size: 1.25rem; color: var(--color-ink); }
+.tier-remaining { font-size: 0.75rem; color: #888; }
+.buy-ticket-form { display: flex; flex-direction: column; gap: 1rem; background: #f9f9f9; padding: 1.5rem; border-radius: var(--radius-md); margin-top: 1.5rem; max-width: 400px; }
+.buy-ticket-form input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.ticket-confirmation { text-align: center; max-width: 500px; margin: 0 auto; }
+.ticket-card { background: white; padding: 2rem; border-radius: var(--radius-md); margin: 1.5rem 0; text-align: left; }
+.ticket-number-large { font-size: 1.5rem; font-weight: bold; color: var(--color-accent); text-align: center; letter-spacing: 2px; }
+.ticket-hint { color: #888; font-size: 0.875rem; }
+
+/* ── Podcasts ── */
+.podcast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.podcast-card { background: white; padding: 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); text-align: center; }
+.podcast-icon { font-size: 2.5rem; }
+.podcast-header { display: flex; gap: 1.5rem; align-items: center; background: white; padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; }
+.podcast-icon-large { font-size: 4rem; }
+.episodes-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.episode-item { display: flex; gap: 1rem; background: white; padding: 1rem; border-radius: var(--radius-md); }
+.episode-number { font-weight: bold; color: #888; min-width: 40px; }
+.episode-date { font-size: 0.75rem; color: #999; }
+
+/* ── Live events ── */
+.live-events-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+.live-event-item { display: block; background: white; padding: 1.25rem; border-radius: var(--radius-md); }
+.live-indicator { color: var(--color-accent); font-weight: bold; font-size: 0.8rem; animation: pulse 1.5s infinite; }
+.live-indicator-large { display: inline-block; color: var(--color-accent); font-weight: bold; font-size: 1.1rem; margin-bottom: 0.5rem; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.live-event-detail, .live-control-page { max-width: 700px; }
+.live-event-header { background: white; padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; }
+.live-updates-feed { display: flex; flex-direction: column; gap: 0.75rem; }
+.live-update-item { background: white; padding: 1rem; border-radius: var(--radius-md); border-left: 3px solid #ccc; }
+.update-breaking { border-left-color: var(--color-accent); background-color: #fef8f9; }
+.update-pinned { border-left-color: #ffc107; }
+.update-time { font-size: 0.75rem; color: #999; }
+.no-updates { color: #888; font-style: italic; }
+.live-refresh-hint { text-align: center; color: #888; font-size: 0.8rem; margin-top: 1rem; }
+.live-control-status { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; }
+.live-update-form { display: flex; flex-direction: column; gap: 0.75rem; background: white; padding: 1.5rem; border-radius: var(--radius-md); margin: 1rem 0; }
+.live-update-form textarea { padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+.live-hint { color: #888; font-style: italic; }
+.pin-icon { margin-right: 0.3rem; }
+
+/* ── Classifieds ── */
+.classifieds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.classified-card { background: white; padding: 1.25rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: block; }
+.classified-price { font-weight: bold; color: var(--color-ink); font-size: 1.1rem; }
+.classified-location { font-size: 0.85rem; color: #888; }
+.classified-date { font-size: 0.75rem; color: #aaa; margin-top: 0.5rem; }
+.classified-detail { background: white; padding: 2rem; border-radius: var(--radius-md); max-width: 600px; }
+.classified-price-large { font-size: 1.75rem; font-weight: bold; color: var(--color-ink); }
+.classified-description { line-height: 1.7; margin: 1rem 0; }
+.classified-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: #888; border-top: 1px solid #eee; padding-top: 1rem; }

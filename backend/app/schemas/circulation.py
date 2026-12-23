@@ -1,15 +1,56 @@
-"""
-Module 14 — Offline Circulation & Freelancers
-Pydantic request/response schema এখানে লিখবে।
+"""Module 14 — Offline Circulation & Freelancers schema"""
+from datetime import date
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
+from pydantic import BaseModel
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
 
-# TODO: এখানে Circulation মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+class ContractCreate(BaseModel):
+    user_id: int
+    payment_type: str
+    rate_amount: float
+    currency: str = "BDT"
+
+
+class ContractOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    user_id: int
+    payment_type: str
+    rate_amount: float
+    currency: str
+    is_active: bool
+
+
+class InvoiceItemCreate(BaseModel):
+    description: str
+    quantity: float = 1.0
+    unit: str = "article"
+    rate: float
+
+
+class InvoiceItemOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    description: str
+    quantity: float
+    unit: str
+    rate: float
+    amount: float
+
+
+class InvoiceCreate(BaseModel):
+    user_id: int
+    period_start: date
+    period_end: date
+    items: list[InvoiceItemCreate]
+
+
+class InvoiceOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    invoice_number: str
+    period_start: date
+    period_end: date
+    total_amount: float
+    status: str
+    items: list[InvoiceItemOut] = []

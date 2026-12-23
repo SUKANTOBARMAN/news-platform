@@ -1,15 +1,56 @@
-"""
-Module 12 — Marketing, Notifications & Interactive
-Pydantic request/response schema এখানে লিখবে।
+"""Module 12 — Marketing, Notifications & Interactive schema"""
+from datetime import datetime
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
+from pydantic import BaseModel
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
 
-# TODO: এখানে Marketing মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+class NotificationCreate(BaseModel):
+    user_id: int
+    type: str
+    title: str
+    body: str | None = None
+    action_url: str | None = None
+
+
+class NotificationOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    type: str
+    title: str
+    body: str | None = None
+    action_url: str | None = None
+    read_at: datetime | None = None
+    created_at: datetime
+
+
+class PollOptionCreate(BaseModel):
+    option_text: str
+    sort_order: int = 0
+
+
+class PollOptionOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    option_text: str
+    vote_count: int
+    sort_order: int
+
+
+class PollCreate(BaseModel):
+    question: str
+    article_id: int | None = None
+    options: list[PollOptionCreate]
+
+
+class PollOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    question: str
+    article_id: int | None = None
+    is_active: bool
+    total_votes: int
+    options: list[PollOptionOut] = []
+
+
+class PollVoteIn(BaseModel):
+    poll_option_id: int

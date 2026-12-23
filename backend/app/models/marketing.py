@@ -1,29 +1,71 @@
 """
-Module 12 — Marketing, Notifications & Interactive
-SQLAlchemy মডেল এখানে লিখবে (Base, TimestampMixin ইনহেরিট করে)।
+Module 12 — Marketing, Notifications & Interactive (মূল অংশ)
+টেবিল: notifications, polls, poll_options, poll_votes
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
-
-
-এই মডিউলের টেবিলসমূহ (পূর্ণ কলাম-বিবরণের জন্য দেখো docs/project_documentation_redesigned.pdf, Module 12):
-#   - notifications
-#   - notification_logs
-#   - newsletters
-#   - subscribers
-#   - newsletter_subscriber
-#   - push_notifications
-#   - polls
-#   - poll_options
-#   - poll_votes
-#   - interactive_widgets
-
-মনে রাখবে (ORM Maintenance Guide অনুযায়ী):
-- প্রতিটা ক্লাস Base, TimestampMixin ইনহেরিট করবে (প্রয়োজন অনুযায়ী)
-- snake_case টেবিল নাম, বহুবচন (__tablename__ = "...")
-- Mapped[type] প্রতিটা কলামে, nullable= এক্সপ্লিসিট
-- নতুন মডেল লেখার পর app/models/__init__.py-এ ইম্পোর্ট যোগ করতে ভুলো না
-  (নাহলে Alembic autogenerate নতুন টেবিল দেখবে না)
+নোট — সরলীকরণ: Newsletter/Subscriber/NewsletterSubscriber, PushNotification
+ক্যাম্পেইন, NotificationLog আপাতত বাদ দেওয়া হয়েছে (পরে যোগ হবে)।
 """
-from app.models.base import Base, TimestampMixin  # noqa: F401
+from datetime import datetime
 
-# TODO: এখানে Marketing মডিউলের ক্লাস লেখো
+from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, TimestampMixin
+
+
+class Notification(Base):
+    """ইন-অ্যাপ নোটিফিকেশন -- বেল আইকনে যা দেখায় (শুধু created_at দরকার)।"""
+
+    __tablename__ = "notifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    type: Mapped[str] = mapped_column(String(100))
+    # ArticlePublishedNotification, CommentReplyNotification ইত্যাদি
+    title: Mapped[str] = mapped_column(String(255))
+    body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    action_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    read_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    created_at: Mapped[datetime] = mapped_column()
+
+
+class Poll(Base, TimestampMixin):
+    """পাঠক পোল -- এমবেডেড বা স্ট্যান্ডঅ্যালোন।"""
+
+    __tablename__ = "polls"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    question: Mapped[str] = mapped_column(String(500))
+    article_id: Mapped[int | None] = mapped_column(ForeignKey("articles.id"), nullable=True)
+    is_active: Mapped[bool] = mapped_column(default=True)
+    total_votes: Mapped[int] = mapped_column(default=0)
+
+    options: Mapped[list["PollOption"]] = relationship(
+        back_populates="poll", order_by="PollOption.sort_order", cascade="all, delete-orphan"
+    )
+
+
+class PollOption(Base):
+    """পোলের একটা অপশন।"""
+
+    __tablename__ = "poll_options"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    poll_id: Mapped[int] = mapped_column(ForeignKey("polls.id"))
+    option_text: Mapped[str] = mapped_column(String(500))
+    vote_count: Mapped[int] = mapped_column(default=0)
+    sort_order: Mapped[int] = mapped_column(default=0)
+
+    poll: Mapped["Poll"] = relationship(back_populates="options")
+
+
+class PollVote(Base):
+    """প্রতিটা ভোটের রেকর্ড -- ডিডুপ্লিকেশনের জন্য (একই ইউজার দুইবার ভোট দিতে পারবে না)।"""
+
+    __tablename__ = "poll_votes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    poll_id: Mapped[int] = mapped_column(ForeignKey("polls.id"))
+    poll_option_id: Mapped[int] = mapped_column(ForeignKey("poll_options.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column()

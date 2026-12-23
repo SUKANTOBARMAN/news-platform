@@ -1,15 +1,78 @@
-"""
-Module 3 — Global UI, Pages & Settings
-Pydantic request/response schema এখানে লিখবে।
+"""Module 3 — Global UI, Pages & Settings schema"""
+from pydantic import BaseModel
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
+class SettingUpsertIn(BaseModel):
+    key: str
+    value: str | None = None
+    type: str = "string"
+    group: str = "general"
+    is_public: bool = False
 
-# TODO: এখানে Settings মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+
+class SettingOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    key: str
+    value: str | None = None
+    type: str
+    group: str
+    is_public: bool
+
+
+class PageCreate(BaseModel):
+    title: str
+    slug: str
+    content: dict
+    meta_title: str | None = None
+    meta_description: str | None = None
+
+
+class PageUpdate(BaseModel):
+    title: str | None = None
+    content: dict | None = None
+    meta_title: str | None = None
+    meta_description: str | None = None
+    is_active: bool | None = None
+
+
+class PageOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    title: str
+    slug: str
+    content: dict
+    meta_title: str | None = None
+    meta_description: str | None = None
+    is_active: bool
+
+
+class MenuItemCreate(BaseModel):
+    label: str
+    url: str | None = None
+    parent_id: int | None = None
+    sort_order: int = 0
+
+
+class MenuItemOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    label: str
+    url: str | None = None
+    parent_id: int | None = None
+    sort_order: int
+
+
+class MenuCreate(BaseModel):
+    name: str
+    slug: str
+    locale: str = "bn"
+
+
+class MenuOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    name: str
+    slug: str
+    locale: str
+    items: list[MenuItemOut] = []

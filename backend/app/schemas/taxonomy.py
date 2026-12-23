@@ -1,15 +1,89 @@
 """
-Module 5 — Taxonomy & Discovery
-Pydantic request/response schema এখানে লিখবে।
-
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
-
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
+Module 5 — Taxonomy & Discovery schema
 """
-from pydantic import BaseModel  # noqa: F401
+from pydantic import BaseModel
 
-# TODO: এখানে Taxonomy মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+
+# ── Category ──
+class CategoryBase(BaseModel):
+    name: str
+    slug: str
+    locale: str = "bn"
+    description: str | None = None
+    seo_description: str | None = None
+    color_hex: str | None = None
+    icon_name: str | None = None
+    is_menu_item: bool = False
+    is_sensitive: bool = False
+    sort_order: int = 0
+
+
+class CategoryCreate(CategoryBase):
+    parent_id: int | None = None
+    show_on_homepage: bool = False
+
+
+class CategoryUpdate(BaseModel):
+    name: str | None = None
+    parent_id: int | None = None
+    description: str | None = None
+    seo_description: str | None = None
+    color_hex: str | None = None
+    icon_name: str | None = None
+    is_menu_item: bool | None = None
+    is_sensitive: bool | None = None
+    sort_order: int | None = None
+    show_on_homepage: bool | None = None
+
+
+class CategoryOut(CategoryBase):
+    model_config = {"from_attributes": True}
+
+    id: int
+    parent_id: int | None = None
+    materialized_path: str
+    show_on_homepage: bool = False
+
+
+# ── Tag ──
+class TagCreate(BaseModel):
+    name: str
+    slug: str
+    locale: str = "bn"
+
+
+class TagOut(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: int
+    name: str
+    slug: str
+    locale: str
+    article_count: int
+
+
+# ── Topic ──
+class TopicCreate(BaseModel):
+    name: str
+    slug: str
+    description: str | None = None
+    is_trending: bool = False
+    is_active: bool = True
+
+
+class TopicUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    is_trending: bool | None = None
+    is_active: bool | None = None
+
+
+class TopicOut(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: int
+    name: str
+    slug: str
+    description: str | None = None
+    is_trending: bool
+    is_active: bool
