@@ -1,15 +1,71 @@
-"""
-Module 18 — Editorial Workflow — Newsroom CMS
-Pydantic request/response schema এখানে লিখবে।
+"""Module 18 — Editorial Workflow schema"""
+from datetime import datetime
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
+from pydantic import BaseModel
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
 
-# TODO: এখানে Newsroom মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+class DeskCreate(BaseModel):
+    name: str
+    slug: str
+    parent_desk_id: int | None = None
+    desk_head_id: int | None = None
+
+
+class DeskOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    name: str
+    slug: str
+    parent_desk_id: int | None = None
+    desk_head_id: int | None = None
+    is_active: bool
+
+
+class PitchCreate(BaseModel):
+    desk_id: int
+    headline_draft: str
+    pitch_text: str
+
+
+class PitchReviewIn(BaseModel):
+    status: str  # approved, rejected
+    feedback: str | None = None
+
+
+class PitchOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    pitched_by: int
+    desk_id: int
+    headline_draft: str
+    pitch_text: str
+    status: str
+    reviewed_by: int | None = None
+    feedback: str | None = None
+    resulted_in_article_id: int | None = None
+    created_at: datetime
+
+
+class AssignmentCreate(BaseModel):
+    desk_id: int
+    assigned_to: int
+    story_brief: str
+    deadline: datetime
+    priority: str = "normal"
+    pitch_id: int | None = None
+    article_id: int | None = None
+
+
+class AssignmentOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    desk_id: int
+    assigned_to: int
+    assigned_by: int
+    story_brief: str
+    deadline: datetime
+    priority: str
+    status: str
+    pitch_id: int | None = None
+    article_id: int | None = None
+    completed_at: datetime | None = None

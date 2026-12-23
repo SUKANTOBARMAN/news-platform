@@ -1,0 +1,305 @@
+/* ══════════════ ক্যাপশন টেক্সটবক্স (একক ছবি + গ্যালারি শেয়ার্ড) ══════════════ */
+.cf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem 1rem;
+  background: var(--color-surface-sunken);
+  border-top: 1px solid var(--color-border);
+}
+
+.cf-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.cf-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.cf-counter {
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.cf-counter-warn { color: var(--color-warning); font-weight: 700; }
+
+.cf-caption-box {
+  width: 100%;
+  min-height: 2.6rem;
+  resize: none;
+  overflow: hidden;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-family: Georgia, "Noto Serif Bengali", serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--color-ink);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cf-caption-box::placeholder { color: var(--color-text-faint); font-style: normal; }
+.cf-caption-box:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.cf-credit-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.cf-credit-row:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.cf-credit-prefix {
+  padding: 0 0.2rem 0 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+.cf-credit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.8rem 0.5rem 0.3rem;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
+  font-family: inherit;
+  color: var(--color-ink);
+}
+.cf-credit-input:focus { outline: none; }
+
+.cf-alt-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0;
+  border: none;
+  background: none;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+.cf-alt-toggle:hover { color: var(--color-ink); }
+.cf-alt-chevron-open { transform: rotate(180deg); }
+.cf-alt-empty-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+.cf-alt-input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+.cf-alt-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* ══════════════ একক ছবি ══════════════ */
+.img-nv {
+  margin: 1.5rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #fff;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.img-nv-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.img-nv-media { position: relative; }
+.img-nv-img { display: block; width: 100%; }
+
+.img-nv-actions {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  gap: 0.3rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.img-nv:hover .img-nv-actions,
+.img-nv-selected .img-nv-actions { opacity: 1; }
+
+.img-nv-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 10, 15, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+.img-nv-btn:hover { background: rgba(10, 10, 15, 0.92); }
+.img-nv-grip { cursor: grab; }
+
+/* ══════════════ গ্যালারি ══════════════ */
+.gal-nv {
+  margin: 1.5rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  overflow: hidden;
+}
+
+.gal-nv-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.gal-nv-grip {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-faint);
+  cursor: grab;
+}
+.gal-nv-title { flex: 1; font-size: 0.8rem; font-weight: 700; color: var(--color-ink); }
+.gal-nv-delete-all {
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gal-nv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+}
+
+.gal-nv-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.12s, border-color 0.12s;
+}
+.gal-nv-thumb:hover { opacity: 1; }
+.gal-nv-thumb-active { opacity: 1; border-color: var(--color-accent); }
+.gal-nv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.gal-nv-index {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.3rem;
+  min-width: 18px;
+  padding: 0 0.3rem;
+  border-radius: 9px;
+  background: rgba(10, 10, 15, 0.72);
+  color: #fff;
+  font-size: 0.65rem;
+  line-height: 18px;
+  text-align: center;
+}
+.gal-nv-cover-badge {
+  position: absolute;
+  left: 0.3rem;
+  top: 0.3rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.gal-nv-add-tile,
+.gal-nv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.gal-nv-add-tile { aspect-ratio: 4 / 3; }
+.gal-nv-empty { width: 100%; padding: 2rem 1rem; font-size: 0.85rem; border-radius: 0; border-left: none; border-right: none; }
+.gal-nv-add-tile:hover,
+.gal-nv-empty:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.gal-nv-editor { border-top: 1px solid var(--color-border); }
+.gal-nv-editor-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem 0;
+  background: var(--color-surface-sunken);
+}
+.gal-nv-editor-title { font-size: 0.72rem; font-weight: 700; color: var(--color-ink-soft); }
+.gal-nv-editor-actions { display: flex; gap: 0.25rem; }
+.gal-nv-editor-actions button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.gal-nv-editor-actions button:hover:not(:disabled) { background: var(--color-surface-sunken); }
+.gal-nv-editor-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+.gal-nv-editor-actions .gal-nv-danger { color: var(--color-danger); }
+
+.gal-nv-editor .cf-root { border-top: none; padding-top: 0.6rem; }
+
+/* ── এডিটরের ডার্ক থিম ── */
+.editor-theme-dark .img-nv,
+.editor-theme-dark .gal-nv { background: #1e1e2e; border-color: #33334d; }
+.editor-theme-dark .cf-root,
+.editor-theme-dark .gal-nv-editor-bar { background: #16162a; border-color: #33334d; }
+.editor-theme-dark .cf-caption-box,
+.editor-theme-dark .cf-credit-row,
+.editor-theme-dark .cf-alt-input { background: #1e1e2e; border-color: #33334d; color: #e0e0e0; }
+.editor-theme-dark .cf-credit-input { color: #e0e0e0; }
+.editor-theme-dark .gal-nv-editor-actions button { background: #1e1e2e; border-color: #33334d; color: #ddd; }

@@ -1,15 +1,42 @@
-"""
-Module 17 — A/B Testing & Feature Flags
-Role: admin (সিস্টেম অ্যাডমিনিস্ট্রেশন (Super Admin, Ad Manager))
+"""Module 17 — A/B Testing & Feature Flags, Role: admin"""
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন নেই।
-নোট: এক্সপেরিমেন্ট ও ফিচার ফ্ল্যাগ ম্যানেজমেন্ট
-
-পূর্ণ কলাম-বিবরণের জন্য দেখো docs/project_documentation_redesigned.pdf
-(সংশ্লিষ্ট মডিউল নাম্বার)।
-"""
-from fastapi import APIRouter
+from app.api.deps import get_db
+from app.models.experiments import FeatureFlag
+from app.schemas.experiments import FeatureFlagCreate, FeatureFlagOut, FeatureFlagUpdate
 
 router = APIRouter()
 
-# TODO: এখানে experiments সংক্রান্ত endpoint লেখো
+
+@router.post("/flags", response_model=FeatureFlagOut, status_code=status.HTTP_201_CREATED)
+def create_flag(payload: FeatureFlagCreate, db: Session = Depends(get_db)):
+    existing = db.scalar(select(FeatureFlag).where(FeatureFlag.name == payload.name))
+    if existing:
+        raise HTTPException(status_code=400, detail="এই নামে ফ্ল্যাগ আগে থেকেই আছে")
+
+    flag = FeatureFlag(**payload.model_dump())
+    db.add(flag)
+    db.commit()
+    db.refresh(flag)
+    return flag
+
+
+@router.get("/flags", response_model=list[FeatureFlagOut])
+def list_flags(db: Session = Depends(get_db)):
+    return list(db.scalars(select(FeatureFlag)))
+
+
+@router.patch("/flags/{flag_id}", response_model=FeatureFlagOut)
+def update_flag(flag_id: int, payload: FeatureFlagUpdate, db: Session = Depends(get_db)):
+    flag = db.scalar(select(FeatureFlag).where(FeatureFlag.id == flag_id))
+    if not flag:
+        raise HTTPException(status_code=404, detail="ফ্ল্যাগ পাওয়া যায়নি")
+
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(flag, field, value)
+
+    db.commit()
+    db.refresh(flag)
+    return flag

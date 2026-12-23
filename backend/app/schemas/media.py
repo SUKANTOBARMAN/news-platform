@@ -1,15 +1,31 @@
-"""
-Module 4 — Digital Asset Management & AI
-Pydantic request/response schema এখানে লিখবে।
+"""Module 4 — Digital Asset Management schema"""
+from datetime import datetime
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
+from pydantic import BaseModel
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
 
-# TODO: এখানে Media মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+class MediaAssetOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    uploader_id: int
+    original_filename: str
+    file_path: str
+    mime_type: str
+    file_size: int
+    width: int | None = None
+    height: int | None = None
+    alt_text: str | None = None
+    caption: str | None = None
+    status: str
+    created_at: datetime
+    focal_x: float
+    focal_y: float
+
+
+class MediaAssetUpdate(BaseModel):
+    alt_text: str | None = None
+    caption: str | None = None
+    
+class FocalPointUpdateIn(BaseModel):
+    focal_x: float
+    focal_y: float

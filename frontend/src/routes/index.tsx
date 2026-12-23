@@ -1,61 +1,96 @@
-/**
- * কেন্দ্রীয় route configuration -- App.tsx এখান থেকেই route element গুলো বসায়।
- * role-ভিত্তিক ফোল্ডার স্ট্রাকচারের সাথে মিলিয়ে route path সাজানো হয়েছে।
- *
- * STUB -- নিচে শুধু কাঠামো দেখানো হয়েছে, পেজ লেখা শেষ হলে import + Route
- * আনকমেন্ট করবে।
- */
-// import { Route } from "react-router-dom"; // TODO: route যোগ করার সময় আনকমেন্ট করো
+import { Route } from "react-router-dom";
 
-// import HomePage from "@/pages/Home";
-// import NotFoundPage from "@/pages/NotFound";
+import ArticleDetailPage from "@/pages/public/ArticleDetail";
+import CategoryPage from "@/pages/public/CategoryPage";
+import ClassifiedDetailPage from "@/pages/public/ClassifiedDetail";
+import ClassifiedsListPage from "@/pages/public/ClassifiedsList";
+import EventDetailPage from "@/pages/public/EventDetail";
+import EventsListPage from "@/pages/public/EventsList";
+import FactChecksListPage from "@/pages/public/FactChecksList";
+import LiveEventDetailPage from "@/pages/public/LiveEventDetail";
+import LiveEventsListPage from "@/pages/public/LiveEventsList";
+import LoginPage from "@/pages/public/Login";
+import PodcastDetailPage from "@/pages/public/PodcastDetail";
+import PodcastsListPage from "@/pages/public/PodcastsList";
+import RegisterPage from "@/pages/public/Register";
+import CreateLiveEventPage from "@/pages/editorial/CreateLiveEvent";
+import CreatePodcastPage from "@/pages/editorial/CreatePodcast";
+import LiveEventControlPage from "@/pages/editorial/LiveEventControl";
+import ManagePodcastPage from "@/pages/editorial/ManagePodcast";
+import BookmarksPage from "@/pages/user/Bookmarks";
+import CheckoutPage from "@/pages/user/Checkout";
+import CreateClassifiedAdPage from "@/pages/user/CreateClassifiedAd";
+import CreateEventPage from "@/pages/user/CreateEvent";
+import ManageEventPage from "@/pages/user/ManageEvent";
+import MyClassifiedAdsPage from "@/pages/user/MyClassifiedAds";
+import ProfilePage from "@/pages/user/Profile";
+import SubscriptionPlansPage from "@/pages/user/SubscriptionPlans";
+import SupportTicketsPage from "@/pages/user/SupportTickets";
+import TicketDetailPage from "@/pages/user/TicketDetail";
+import CmsPageView from "@/pages/public/CmsPage";
+import CreatePollPage from "@/pages/editorial/CreatePoll";
+import FollowingPage from "@/pages/user/Following";
+import SearchResultsPage from "@/pages/public/SearchResults";
+import PuzzlesListPage from "@/pages/public/PuzzlesList";
+import PuzzlePlayPage from "@/pages/public/PuzzlePlay";
+import CreatePuzzlePage from "@/pages/editorial/CreatePuzzle";
+import InstitutionalAccessPage from "@/pages/user/InstitutionalAccess";
+import PrivacySettingsPage from "@/pages/user/PrivacySettings";
+import WireSourcesIndexPage from "@/pages/editorial/wire/WireSourcesIndex";
+import WireIngestionsQueuePage from "@/pages/editorial/wire/WireIngestionsQueue";
+import SubmitTipPage from "@/pages/public/SubmitTip";
+import TipStatusPage from "@/pages/public/TipStatus";
+import ReviewQueuePage from "@/pages/editorial/ReviewQueue";
+import CampusPage from "@/pages/public/CampusPage";
+import InstitutionDetailPage from "@/pages/public/InstitutionDetail";
 
-// Public pages (role: public)
-// import LoginPage from "@/pages/public/Login";
-// import RegisterPage from "@/pages/public/Register";
-// import ArticleDetailPage from "@/pages/public/ArticleDetail";
-// import CategoryPage from "@/pages/public/CategoryPage";
-// import SearchResultsPage from "@/pages/public/SearchResults";
-// import PodcastDetailPage from "@/pages/public/PodcastDetail";
-// import LiveEventPage from "@/pages/public/LiveEventPage";
 
-// User pages (role: user, auth-protected)
-// import ProfilePage from "@/pages/user/Profile";
-// import BookmarksPage from "@/pages/user/Bookmarks";
-// import SubscriptionPlansPage from "@/pages/user/SubscriptionPlans";
-// import CheckoutPage from "@/pages/user/Checkout";
-
-// Editorial pages (role: editorial, staff-only)
-// import EditorialDashboardPage from "@/pages/editorial/EditorialDashboard";
-
-// Admin pages (role: admin, staff-only)
-// import AdminDashboardPage from "@/pages/admin/AdminDashboard";
-
-/**
- * TODO: প্রতিটা পেজ লেখা শেষ হলে এখানে <Route> যোগ করো, তারপর App.tsx-এ
- * <AppRoutes /> হিসেবে ব্যবহার করো। protected route-এর জন্য (user/editorial/admin)
- * একটা RequireAuth wrapper component বানানো ভালো হবে (hooks/useAuth.ts-এর
- * token/role চেক করে)।
- */
 export function AppRoutes() {
   return (
     <>
-      {/* <Route path="/" element={<HomePage />} /> */}
-      {/* <Route path="/login" element={<LoginPage />} /> */}
-      {/* <Route path="/register" element={<RegisterPage />} /> */}
-      {/* <Route path="/articles/:slug" element={<ArticleDetailPage />} /> */}
-      {/* <Route path="/category/:slug" element={<CategoryPage />} /> */}
-      {/* <Route path="/search" element={<SearchResultsPage />} /> */}
-
-      {/* <Route path="/profile" element={<ProfilePage />} /> */}
-      {/* <Route path="/bookmarks" element={<BookmarksPage />} /> */}
-      {/* <Route path="/subscribe" element={<SubscriptionPlansPage />} /> */}
-      {/* <Route path="/checkout" element={<CheckoutPage />} /> */}
-
-      {/* <Route path="/editorial/*" element={<EditorialDashboardPage />} /> */}
-      {/* <Route path="/admin/*" element={<AdminDashboardPage />} /> */}
-
-      {/* <Route path="*" element={<NotFoundPage />} /> */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/articles/:slug" element={<ArticleDetailPage />} />
+      <Route path="/category/:slug" element={<CategoryPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/subscribe" element={<SubscriptionPlansPage />} />
+      <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/bookmarks" element={<BookmarksPage />} />
+      <Route path="/support" element={<SupportTicketsPage />} />
+      <Route path="/support/:id" element={<TicketDetailPage />} />
+      <Route path="/events" element={<EventsListPage />} />
+      <Route path="/events/new" element={<CreateEventPage />} />
+      <Route path="/events/:slug/manage" element={<ManageEventPage />} />
+      <Route path="/events/:slug" element={<EventDetailPage />} />
+      <Route path="/classifieds" element={<ClassifiedsListPage />} />
+      <Route path="/classifieds/new" element={<CreateClassifiedAdPage />} />
+      <Route path="/classifieds/my" element={<MyClassifiedAdsPage />} />
+      <Route path="/classifieds/:id" element={<ClassifiedDetailPage />} />
+      <Route path="/podcasts" element={<PodcastsListPage />} />
+      <Route path="/podcasts/new" element={<CreatePodcastPage />} />
+      <Route path="/podcasts/:slug/manage" element={<ManagePodcastPage />} />
+      <Route path="/podcasts/:slug" element={<PodcastDetailPage />} />
+      <Route path="/live" element={<LiveEventsListPage />} />
+      <Route path="/live/new" element={<CreateLiveEventPage />} />
+      <Route path="/live/:slug/control" element={<LiveEventControlPage />} />
+      <Route path="/live/:slug" element={<LiveEventDetailPage />} />
+      <Route path="/fact-checks" element={<FactChecksListPage />} />
+      <Route path="/page/:slug" element={<CmsPageView />} />
+      <Route path="/editorial/review-queue" element={<ReviewQueuePage />} />
+      <Route path="/editorial/articles/:articleId/poll" element={<CreatePollPage />} />
+      <Route path="/following" element={<FollowingPage />} />
+      <Route path="/search" element={<SearchResultsPage />} />
+      <Route path="/puzzles" element={<PuzzlesListPage />} />
+      <Route path="/puzzles/new" element={<CreatePuzzlePage />} />
+      <Route path="/puzzles/:slug" element={<PuzzlePlayPage />} />
+      <Route path="/institutional-access" element={<InstitutionalAccessPage />} />
+      <Route path="/privacy" element={<PrivacySettingsPage />} />
+      <Route path="/editorial/wire" element={<WireSourcesIndexPage />} />
+      <Route path="/editorial/wire/ingestions" element={<WireIngestionsQueuePage />} />
+      <Route path="/submit-tip" element={<SubmitTipPage />} />
+      <Route path="/tip-status" element={<TipStatusPage />} />
+      <Route path="/campus" element={<CampusPage />} />
+      <Route path="/campus/:slug" element={<InstitutionDetailPage />} />
     </>
   );
 }

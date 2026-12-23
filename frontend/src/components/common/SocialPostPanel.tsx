@@ -1,0 +1,79 @@
+import { useState } from "react";
+
+import { useArticleSocialPosts, useCreateSocialPost, usePublishSocialPost, useSocialAccounts } from "@/hooks/useSocial";
+import { formatDateTime } from "@/lib/utils";
+
+interface SocialPostPanelProps {
+  articleId: number;
+}
+
+export default function SocialPostPanel({ articleId }: SocialPostPanelProps) {
+  const { data: accounts } = useSocialAccounts();
+  const { data: posts } = useArticleSocialPosts(articleId);
+  const createMutation = useCreateSocialPost(articleId);
+  const publishMutation = usePublishSocialPost(articleId);
+
+  const [selectedAccountId, setSelectedAccountId] = useState(0);
+  const [customText, setCustomText] = useState("");
+
+  function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    createMutation.mutate(
+      { socialAccountId: selectedAccountId, customText: customText || undefined },
+      {
+        onSuccess: () => {
+          setSelectedAccountId(0);
+          setCustomText("");
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="social-post-panel">
+      <h4>সোশ্যাল মিডিয়ায় পোস্ট করো</h4>
+
+      {posts && posts.length > 0 && (
+        <div className="social-posts-history">
+          {posts.map((post) => (
+            <div key={post.id} className="social-post-item">
+              <span className={`badge-status status-${post.status === "posted" ? "resolved" : post.status === "failed" ? "closed" : "open"}`}>
+                {post.status}
+              </span>
+              {post.custom_text && <p>{post.custom_text}</p>}
+              {post.posted_at && <span className="post-time">{formatDateTime(post.posted_at)}</span>}
+              {post.status === "pending" && (
+                <button
+                  className="link-button"
+                  onClick={() => publishMutation.mutate(post.id)}
+                  disabled={publishMutation.isPending}
+                >
+                  এখনই পাবলিশ করো
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <form onSubmit={handleCreate} className="inline-create-form">
+        <select value={selectedAccountId} onChange={(e) => setSelectedAccountId(Number(e.target.value))} required>
+          <option value={0}>-- অ্যাকাউন্ট বেছে নাও --</option>
+          {accounts?.map((acc) => (
+            <option key={acc.id} value={acc.id}>
+              {acc.platform} — {acc.account_handle}
+            </option>
+          ))}
+        </select>
+        <input
+          value={customText}
+          onChange={(e) => setCustomText(e.target.value)}
+          placeholder="কাস্টম টেক্সট (ঐচ্ছিক)"
+        />
+        <button type="submit" className="btn-secondary" disabled={createMutation.isPending || selectedAccountId === 0}>
+          {createMutation.isPending ? "যোগ হচ্ছে..." : "পোস্ট শিডিউল করো"}
+        </button>
+      </form>
+    </div>
+  );
+}

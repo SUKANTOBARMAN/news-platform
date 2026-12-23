@@ -1,7 +1,4 @@
-"""
-PUBLIC role router — লগইন ছাড়াই অ্যাক্সেসযোগ্য — যেকোনো ভিজিটর/পাঠক (Guest)
-এই ফোল্ডারের সব endpoint ফাইলকে একত্রিত করে api/v1/router.py-তে mount হয়।
-"""
+"""PUBLIC role router — লগইন ছাড়াই অ্যাক্সেসযোগ্য"""
 from fastapi import APIRouter
 
 from app.api.v1.public import articles
@@ -10,6 +7,13 @@ from app.api.v1.public import search
 from app.api.v1.public import multimedia
 from app.api.v1.public import events
 from app.api.v1.public import classifieds
+from app.api.v1.public import billing
+from app.api.v1.public import feature_flags
+from app.api.v1.public import settings
+from app.api.v1.public import marketing
+from app.api.v1.public import engagement
+from app.api.v1.public import compliance
+from app.api.v1.public import institutions
 
 api_router = APIRouter()
 
@@ -19,3 +23,10 @@ api_router.include_router(search.router, prefix="/search", tags=["Public - Searc
 api_router.include_router(multimedia.router, prefix="/multimedia", tags=["Public - Multimedia"])
 api_router.include_router(events.router, prefix="/events", tags=["Public - Events"])
 api_router.include_router(classifieds.router, prefix="/classifieds", tags=["Public - Classifieds"])
+api_router.include_router(billing.router, prefix="/billing", tags=["Public - Billing"])
+api_router.include_router(feature_flags.router, prefix="/feature-flags", tags=["Public - Feature Flags"])
+api_router.include_router(settings.router, prefix="/settings", tags=["Public - Settings"])
+api_router.include_router(marketing.router, prefix="/marketing", tags=["Public - Marketing"])
+api_router.include_router(engagement.router, prefix="/engagement", tags=["Public - Engagement"])
+api_router.include_router(compliance.router, prefix="/compliance", tags=["Public - Compliance"])
+api_router.include_router(institutions.router, tags=["Public - Institutions"])

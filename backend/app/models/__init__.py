@@ -1,52 +1,76 @@
 """
 Central export — app/models/__init__.py
-
 নিয়ম (ORM Maintenance Guide, Part ১): প্রতিটা নতুন মডেল ফাইল বানানোর পর এখানে
 অবশ্যই ইম্পোর্ট যোগ করতে হবে -- নাহলে Alembic autogenerate নতুন টেবিল "দেখতে" পাবে না।
-
-module-by-module ইমপ্লিমেন্টেশনের সময় নিচের কমেন্ট করা লাইনগুলো আনকমেন্ট করবে,
-যখন সেই মডিউলের models/*.py ফাইলে ক্লাস লেখা শেষ হবে। প্রতিটা stub ফাইল আগে
-থেকেই তৈরি আছে (backend/app/models/ ফোল্ডারে দেখো) -- শুধু ক্লাস লিখে এখানে
-ইম্পোর্ট আনকমেন্ট করলেই Alembic সেগুলো ধরবে।
 """
 from app.models.base import Base, TimestampMixin
-from app.models.user import User
+from app.models.user import Otp, Permission, Role, User, UserDevice
+from app.models.taxonomy import Category, Tag, Topic
+from app.models.article import Article, ArticleAuthor, ArticleBlock, ArticleRevision, EditorialLock, ArticleTranslation, ContentEmbargo, ArticleRelated
+from app.models.engagement import ArticleReaction, Bookmark, Comment, CommentReaction, Following, Puzzle, UserPuzzleSession
+from app.models.billing import (
+    InstitutionalAccount, InstitutionalDomain, PaywallRule,
+    Plan, Subscription, SubscriptionEvent, Transaction, UserEntitlement, InAppPurchase
+)
+from app.models.media import MediaAsset
+from app.models.analytics import ReadHistory
+from app.models.experiments import FeatureFlag
+from app.models.settings import Menu, MenuItem, Page, Setting
+from app.models.marketing import Notification, Poll, PollOption, PollVote
+from app.models.multimedia import AudioArticle, LiveEvent, LiveUpdate, Podcast, PodcastEpisode
+from app.models.newsroom import EditorialAssignment, EditorialDesk, StoryPitch
+from app.models.revenue import ContentPerformanceSnapshot, RevenueAttribution
+from app.models.ads import AdCampaign, AdZone, ClassifiedAd, ClassifiedCategory
+from app.models.circulation import FreelancerContract, FreelancerInvoice, InvoiceItem
+from app.models.integrity import (
+    ArticleCorrection, Event, EventAttendee, FactCheck, SocialAccount, SocialPost,
+    SyndicatedArticle, SyndicationPartner, TicketTier, WireIngestion, WireSource,
+)
+from app.models.compliance import (
+     ActivityLog, DataDeletionRequest, GdprDataExport, OfflineDownload, SecureTip,
+    SeoMetadata, SupportTicket, TicketReply, UserConsent, Webhook, WebhookLog,
+)
 
-# Module 2 (বাকি অংশ) — user.py-তেই UserDevice, Otp, Role, Permission যোগ করবে
-# Module 3 — Settings, Page, Menu, MenuItem, Redirect
-# from app.models.settings import Setting, Page, Menu, MenuItem, Redirect
-# Module 4 — MediaAsset, MediaRendition, VideoTranscoding, Mediable, AiMetadata, ArticleEmbedding
-# from app.models.media import MediaAsset, MediaRendition, VideoTranscoding, Mediable, AiMetadata, ArticleEmbedding
-# Module 5 — Category, Tag, Topic
-# from app.models.taxonomy import Category, Tag, Topic
-# Module 6 — Article, ArticleBlock, ArticleRevision, EditorialLock, ArticleTranslation, ContentEmbargo
-# from app.models.article import Article, ArticleBlock, ArticleRevision, EditorialLock, ArticleTranslation, ContentEmbargo
-# Module 7 — ArticleCategory, ArticleTag, ArticleTopic, ArticleAuthor, ArticleRelated
-# from app.models.article_pivot import ArticleCategory, ArticleTag, ArticleTopic, ArticleAuthor, ArticleRelated
-# Module 8 — Plan, PaywallRule, UserEntitlement, Subscription, SubscriptionEvent, Transaction, InstitutionalAccount, ...
-# from app.models.billing import Plan, PaywallRule, UserEntitlement, Subscription, SubscriptionEvent, Transaction
-# Module 9 — Comment, CommentReaction, ArticleReaction, Bookmark, Following, Puzzle, UserPuzzleSession
-# from app.models.engagement import Comment, CommentReaction, ArticleReaction, Bookmark, Following, Puzzle, UserPuzzleSession
-# Module 10 — ReadHistory, BehavioralMetric, UserPreference, UserRecommendationProfile, ChurnLog, ...
-# from app.models.analytics import ReadHistory, BehavioralMetric, UserPreference, UserRecommendationProfile
-# Module 11 — LiveEvent, LiveUpdate, Podcast, PodcastEpisode, AudioArticle
-# from app.models.multimedia import LiveEvent, LiveUpdate, Podcast, PodcastEpisode, AudioArticle
-# Module 12 — Notification, NotificationLog, Newsletter, Subscriber, PushNotification, Poll, ...
-# from app.models.marketing import Notification, NotificationLog, Newsletter, Subscriber, PushNotification, Poll
-# Module 13 — AdZone, AdCampaign, AdAnalytics, Product, ArticleProduct, ClassifiedCategory, ClassifiedAd
-# from app.models.ads import AdZone, AdCampaign, AdAnalytics, Product, ArticleProduct, ClassifiedCategory, ClassifiedAd
-# Module 14 — Epaper, PrintEdition, Agency, Hawker, FreelancerContract, FreelancerInvoice, InvoiceItem, ...
-# from app.models.circulation import Epaper, PrintEdition, Agency, Hawker, FreelancerContract, FreelancerInvoice
-# Module 15 — FactCheck, ArticleCorrection, WireSource, WireIngestion, SocialAccount, Event, TicketTier, ...
-# from app.models.integrity import FactCheck, ArticleCorrection, WireSource, WireIngestion, SocialAccount, Event
-# Module 16 — UserConsent, DataDeletionRequest, SeoMetadata, ActivityLog, SupportTicket, Webhook, SecureTip, ...
-# from app.models.compliance import UserConsent, DataDeletionRequest, SeoMetadata, ActivityLog, SupportTicket
-# Module 17 — AbExperiment, AbExperimentAssignment, FeatureFlag
-# from app.models.experiments import AbExperiment, AbExperimentAssignment, FeatureFlag
-# Module 18 — EditorialDesk, StoryPitch, EditorialAssignment
-# from app.models.newsroom import EditorialDesk, StoryPitch, EditorialAssignment
-# Module 19 — RevenueAttribution, ContentPerformanceSnapshot
-# from app.models.revenue import RevenueAttribution, ContentPerformanceSnapshot
+from app.models.institution import Institution
 
-__all__ = ["Base", "TimestampMixin", "User"]
 
+# Module 2 (সম্পূর্ণ) — User, UserDevice, Otp, Role, Permission
+# Module 3 (মূল অংশ সম্পূর্ণ) — Setting, Page, Menu, MenuItem
+# Module 4 (মূল অংশ সম্পূর্ণ) — MediaAsset
+# Module 5 (সম্পূর্ণ) — Category, Tag, Topic
+# Module 6 (মূল অংশ সম্পূর্ণ) — Article, ArticleBlock, ArticleRevision, EditorialLock, ArticleAuthor
+# Module 8 (মূল অংশ সম্পূর্ণ) — Plan, Subscription, Transaction, UserEntitlement
+# Module 9 (মূল অংশ সম্পূর্ণ) — Comment, CommentReaction, ArticleReaction, Bookmark, Following
+# Module 10 (মূল অংশ সম্পূর্ণ) — ReadHistory
+# Module 11 (মূল অংশ সম্পূর্ণ) — LiveEvent, LiveUpdate, Podcast, PodcastEpisode
+# Module 12 (মূল অংশ সম্পূর্ণ) — Notification, Poll, PollOption, PollVote
+# Module 13 (মূল অংশ সম্পূর্ণ) — AdZone, AdCampaign, ClassifiedCategory, ClassifiedAd
+# বাকি: AdAnalytics, Product, ArticleProduct (পরে যোগ হবে)
+# Module 14 (মূল অংশ সম্পূর্ণ) — FreelancerContract, FreelancerInvoice, InvoiceItem
+# বাকি: Epaper, PrintEdition, Agency, Hawker, PaperAllocation/Return (পরে যোগ হবে)
+# Module 15 (মূল অংশ সম্পূর্ণ) — FactCheck, ArticleCorrection, Event, TicketTier, EventAttendee
+# বাকি: WireSource, WireIngestion, SyndicationPartner, SocialAccount (পরে যোগ হবে)
+# Module 16 (মূল অংশ সম্পূর্ণ) — UserConsent, SupportTicket, TicketReply
+# বাকি: DataDeletionRequest, GdprDataExport, SeoMetadata, ActivityLog, Webhook,
+# SecureTip, InAppPurchase, OfflineDownload (পরে যোগ হবে)
+# Module 17 (মূল অংশ সম্পূর্ণ) — FeatureFlag
+# Module 18 (সম্পূর্ণ) — EditorialDesk, StoryPitch, EditorialAssignment
+# Module 19 (সম্পূর্ণ) — RevenueAttribution, ContentPerformanceSnapshot
+
+__all__ = [
+    "Base", "TimestampMixin", "User", "UserDevice", "Otp", "Role", "Permission",
+    "Category", "Tag", "Topic",
+    "Article", "ArticleBlock", "ArticleRevision", "EditorialLock", "ArticleAuthor", "ArticleTranslation", "ContentEmbargo",
+    "Comment", "CommentReaction", "ArticleReaction", "Bookmark", "Following", "Puzzle", "UserPuzzleSession",
+    "Plan", "Subscription", "Transaction", "UserEntitlement", "InstitutionalAccount", "InstitutionalDomain", "PaywallRule", "SubscriptionEvent",
+    "MediaAsset", "ReadHistory", "FeatureFlag",
+    "Setting", "Page", "Menu", "MenuItem", "SecureTip", "InAppPurchase", "OfflineDownload",
+    "Notification", "Poll", "PollOption", "PollVote",
+    "LiveEvent", "LiveUpdate", "Podcast", "PodcastEpisode", "AudioArticle",
+    "EditorialDesk", "StoryPitch", "EditorialAssignment", "ArticleRelated",
+    "RevenueAttribution", "ContentPerformanceSnapshot",
+    "AdZone", "AdCampaign", "ClassifiedCategory", "ClassifiedAd", "WireSource", "WireIngestion", "SyndicationPartner", "SyndicatedArticle",
+    "FreelancerContract", "FreelancerInvoice", "InvoiceItem",
+    "FactCheck", "ArticleCorrection", "Event", "TicketTier", "EventAttendee", "SocialAccount", "SocialPost",
+    "UserConsent", "SupportTicket", "TicketReply", "DataDeletionRequest", "GdprDataExport", "SeoMetadata", "ActivityLog", "Webhook", "WebhookLog", "Institution"
+]

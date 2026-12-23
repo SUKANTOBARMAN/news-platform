@@ -44,3 +44,21 @@ def client(db_session):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+def publish_via_workflow(client, article_id: int, headers: dict):
+    """সঠিক ওয়ার্কফ্লো ক্রম (in_review -> approved -> publish) চালিয়ে আর্টিকেল পাবলিশ করে।"""
+    for to in ("in_review", "approved"):
+        r = client.post(
+            f"/api/v1/editorial/articles/{article_id}/transition",
+            params={"new_status": to},
+            headers=headers,
+        )
+        assert r.status_code == 200, r.text
+    r = client.post(
+        f"/api/v1/editorial/articles/{article_id}/publish",
+        headers=headers,
+    )
+    assert r.status_code == 200, r.text
+    return r
+

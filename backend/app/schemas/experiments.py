@@ -1,15 +1,24 @@
-"""
-Module 17 — A/B Testing & Feature Flags
-Pydantic request/response schema এখানে লিখবে।
+"""Module 17 — A/B Testing & Feature Flags schema"""
+from pydantic import BaseModel
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
+class FeatureFlagCreate(BaseModel):
+    name: str
+    description: str | None = None
+    is_enabled: bool = False
+    rollout_percentage: int = 0
 
-# TODO: এখানে Experiments মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+
+class FeatureFlagUpdate(BaseModel):
+    description: str | None = None
+    is_enabled: bool | None = None
+    rollout_percentage: int | None = None
+
+
+class FeatureFlagOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    name: str
+    description: str | None = None
+    is_enabled: bool
+    rollout_percentage: int

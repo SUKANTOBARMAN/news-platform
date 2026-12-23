@@ -1,13 +1,51 @@
-/**
- * Module 13 — Ads, Commerce & Classifieds
- * axios দিয়ে backend /ads endpoint-এ কল করার ফাংশন এখানে লিখবে।
- *
- * STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন নেই।
+import { apiClient } from "@/api/client";
+import type { AdCampaign, AdZone } from "@/types";
 
- * উদাহরণ প্যাটার্ন (দেখো api/users.ts):
- *   import { apiClient } from "@/api/client";
- *   export async function getX(id: number) { ... }
- */
-// import { apiClient } from "@/api/client"; // TODO: ফাংশন লেখার সময় আনকমেন্ট করো
+export async function listAdZones(): Promise<AdZone[]> {
+  const { data } = await apiClient.get<AdZone[]>("/admin/ads/zones");
+  return data;
+}
 
-// TODO: Ads মডিউলের API ফাংশন লেখো
+export async function createAdZone(
+  zoneName: string,
+  slug: string,
+  width?: number,
+  height?: number,
+): Promise<AdZone> {
+  const { data } = await apiClient.post<AdZone>("/admin/ads/zones", {
+    zone_name: zoneName,
+    slug,
+    width,
+    height,
+  });
+  return data;
+}
+
+export async function listAdCampaigns(): Promise<AdCampaign[]> {
+  const { data } = await apiClient.get<AdCampaign[]>("/admin/ads/campaigns");
+  return data;
+}
+
+export interface AdCampaignCreatePayload {
+  title: string;
+  client_name: string;
+  ad_zone_id: number;
+  target_url: string;
+  start_date: string;
+  end_date: string;
+  total_budget?: number;
+}
+
+export async function createAdCampaign(payload: AdCampaignCreatePayload): Promise<AdCampaign> {
+  const { data } = await apiClient.post<AdCampaign>("/admin/ads/campaigns", payload);
+  return data;
+}
+
+export async function recordSpend(campaignId: number, amount: number): Promise<AdCampaign> {
+  const { data } = await apiClient.post<AdCampaign>(
+    `/admin/ads/campaigns/${campaignId}/spend`,
+    null,
+    { params: { amount } },
+  );
+  return data;
+}
