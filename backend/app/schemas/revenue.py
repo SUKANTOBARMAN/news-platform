@@ -1,15 +1,32 @@
-"""
-Module 19 — Revenue Analytics & Attribution
-Pydantic request/response schema এখানে লিখবে।
+"""Module 19 — Revenue Analytics & Attribution schema"""
+from datetime import date, datetime
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
+from pydantic import BaseModel
 
-মনে রাখবে:
-- Response schema-তে model_config = {"from_attributes": True} বাধ্যতামূলক
-- Create/Update schema আলাদা রাখো (সব ফিল্ড ইউজার-ইনপুট নেওয়ার জন্য নিরাপদ না)
-- নতুন কলাম মডেলে যোগ করলে সংশ্লিষ্ট *Out schema-তেও যোগ করতে ভুলো না,
-  নাহলে API response-এ চুপচাপ বাদ পড়ে যাবে
-"""
-from pydantic import BaseModel  # noqa: F401
 
-# TODO: এখানে Revenue মডিউলের schema লেখো (XxxCreate, XxxUpdate, XxxOut)
+class RevenueAttributionOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    subscription_id: int
+    attribution_source: str
+    source_article_id: int | None = None
+    attributed_revenue: float
+    created_at: datetime
+
+
+class TopArticleRevenueOut(BaseModel):
+    article_id: int
+    headline: str
+    conversions: int
+    total_revenue: float
+
+
+class SnapshotOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    article_id: int
+    snapshot_date: date
+    total_views: int
+    unique_views: int
+    subscriptions_attributed: int
+    ad_revenue_earned: float

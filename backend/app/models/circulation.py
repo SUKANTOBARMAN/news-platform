@@ -1,29 +1,64 @@
 """
-Module 14 — Offline Circulation & Freelancers
-SQLAlchemy মডেল এখানে লিখবে (Base, TimestampMixin ইনহেরিট করে)।
+Module 14 — Offline Circulation & Freelancers (মূল অংশ)
+টেবিল: freelancer_contracts, freelancer_invoices, invoice_items
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
-
-
-এই মডিউলের টেবিলসমূহ (পূর্ণ কলাম-বিবরণের জন্য দেখো docs/project_documentation_redesigned.pdf, Module 14):
-#   - epapers
-#   - print_editions
-#   - print_placements
-#   - agencies
-#   - hawkers
-#   - paper_allocations
-#   - paper_returns
-#   - freelancer_contracts
-#   - freelancer_invoices
-#   - invoice_items
-
-মনে রাখবে (ORM Maintenance Guide অনুযায়ী):
-- প্রতিটা ক্লাস Base, TimestampMixin ইনহেরিট করবে (প্রয়োজন অনুযায়ী)
-- snake_case টেবিল নাম, বহুবচন (__tablename__ = "...")
-- Mapped[type] প্রতিটা কলামে, nullable= এক্সপ্লিসিট
-- নতুন মডেল লেখার পর app/models/__init__.py-এ ইম্পোর্ট যোগ করতে ভুলো না
-  (নাহলে Alembic autogenerate নতুন টেবিল দেখবে না)
+নোট — সরলীকরণ: Epaper, PrintEdition, Agency, Hawker, PaperAllocation/Return
+আপাতত বাদ দেওয়া হয়েছে (অফলাইন প্রিন্ট ডিস্ট্রিবিউশন অংশ) -- এই প্রথম পাসে
+শুধু ফ্রিল্যান্সার পেমেন্ট সিস্টেম করা হয়েছে, যেটা ডিজিটাল-ফার্স্ট প্ল্যাটফর্মে
+বেশি গুরুত্বপূর্ণ।
 """
-from app.models.base import Base, TimestampMixin  # noqa: F401
+from datetime import date, datetime
 
-# TODO: এখানে Circulation মডিউলের ক্লাস লেখো
+from sqlalchemy import Date, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, TimestampMixin
+
+
+class FreelancerContract(Base, TimestampMixin):
+    """ফ্রিল্যান্স সাংবাদিকদের চুক্তি ও পেমেন্ট রেট।"""
+
+    __tablename__ = "freelancer_contracts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    payment_type: Mapped[str] = mapped_column(String(20))
+    # per_word, per_article, per_photo, per_video, monthly_retainer
+    rate_amount: Mapped[float] = mapped_column()
+    currency: Mapped[str] = mapped_column(String(3), default="BDT")
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class FreelancerInvoice(Base, TimestampMixin):
+    """মাসিক/পর্যায়ক্রমিক ইনভয়েস।"""
+
+    __tablename__ = "freelancer_invoices"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    invoice_number: Mapped[str] = mapped_column(String(50), unique=True)
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    total_amount: Mapped[float] = mapped_column(default=0.0)
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    # draft, submitted, approved, paid
+
+    items: Mapped[list["InvoiceItem"]] = relationship(
+        back_populates="invoice", cascade="all, delete-orphan"
+    )
+
+
+class InvoiceItem(Base):
+    """ইনভয়েসের লাইন-আইটেম -- amount = quantity × rate।"""
+
+    __tablename__ = "invoice_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("freelancer_invoices.id"))
+    description: Mapped[str] = mapped_column(String(500))
+    quantity: Mapped[float] = mapped_column(default=1.0)
+    unit: Mapped[str] = mapped_column(String(50), default="article")
+    rate: Mapped[float] = mapped_column()
+    amount: Mapped[float] = mapped_column()
+
+    invoice: Mapped["FreelancerInvoice"] = relationship(back_populates="items")

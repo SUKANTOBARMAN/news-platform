@@ -1,0 +1,21 @@
+.print-msg{padding:2rem;text-align:center}
+.print-overlay{position:fixed;inset:0;background:#e9e6dc;overflow:auto;z-index:9999}
+.print-bar{position:sticky;top:0;background:#111;color:#fff;padding:.6rem 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.print-bar button{font:inherit;padding:.35rem .8rem;border:0;border-radius:6px;cursor:pointer}
+.print-bar .muted{color:#bbb;font-size:.8rem}
+.print-sheet{background:#fff;color:#000;max-width:780px;margin:1.2rem auto;padding:2.2rem 2.6rem;box-shadow:0 4px 24px rgba(0,0,0,.15);line-height:1.8}
+.ps-kicker{font-weight:700;color:#b01e1e;margin:0 0 .3rem}
+.ps-headline{font-size:2rem;line-height:1.35;margin:0 0 .5rem}
+.ps-sub{font-size:1.15rem;color:#333;margin:0 0 .6rem}
+.ps-meta{font-size:.85rem;color:#555;border-bottom:1px solid #ccc;padding-bottom:.6rem;margin:0 0 1rem}
+.print-sheet img{max-width:100%;height:auto}
+@media print{
+  body *{visibility:hidden}
+  .print-sheet,.print-sheet *{visibility:visible}
+  .print-overlay{position:static;background:#fff;overflow:visible}
+  .print-sheet{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;padding:0;box-shadow:none}
+  .print-bar{display:none}
+  .print-sheet figure,.print-sheet .related-card,.print-sheet table,.print-sheet blockquote{break-inside:avoid}
+  .print-sheet a{color:#000;text-decoration:none}
+  @page{margin:18mm}
+}

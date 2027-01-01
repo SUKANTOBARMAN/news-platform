@@ -1,13 +1,36 @@
-/**
- * Module 17 — A/B Testing & Feature Flags
- * axios দিয়ে backend /experiments endpoint-এ কল করার ফাংশন এখানে লিখবে।
- *
- * STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন নেই।
+import { apiClient } from "@/api/client";
+import type { FeatureFlag } from "@/types";
 
- * উদাহরণ প্যাটার্ন (দেখো api/users.ts):
- *   import { apiClient } from "@/api/client";
- *   export async function getX(id: number) { ... }
- */
-// import { apiClient } from "@/api/client"; // TODO: ফাংশন লেখার সময় আনকমেন্ট করো
+// ── Public (enabled ফ্ল্যাগ দেখা, ফ্রন্টএন্ড বুট-টাইমে ব্যবহারের জন্য) ──
 
-// TODO: Experiments মডিউলের API ফাংশন লেখো
+export async function listEnabledFlags(): Promise<FeatureFlag[]> {
+  const { data } = await apiClient.get<FeatureFlag[]>("/public/feature-flags/");
+  return data;
+}
+
+// ── Admin ──
+
+export interface FlagCreatePayload {
+  name: string;
+  description?: string;
+  is_enabled?: boolean;
+  rollout_percentage?: number;
+}
+
+export async function createFlag(payload: FlagCreatePayload): Promise<FeatureFlag> {
+  const { data } = await apiClient.post<FeatureFlag>("/admin/experiments/flags", payload);
+  return data;
+}
+
+export async function listAllFlags(): Promise<FeatureFlag[]> {
+  const { data } = await apiClient.get<FeatureFlag[]>("/admin/experiments/flags");
+  return data;
+}
+
+export async function updateFlag(
+  flagId: number,
+  payload: { is_enabled?: boolean; rollout_percentage?: number; description?: string },
+): Promise<FeatureFlag> {
+  const { data } = await apiClient.patch<FeatureFlag>(`/admin/experiments/flags/${flagId}`, payload);
+  return data;
+}

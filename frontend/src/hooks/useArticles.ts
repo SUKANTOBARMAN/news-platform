@@ -1,14 +1,55 @@
-/**
- * Module 6 — Core Editorial Engine
- * react-query hook (useQuery/useMutation) এখানে লিখবে -- api/articles.ts-এর ফাংশন wrap করে।
- *
- * STUB — এখানে এখনো কোনো hook নেই।
- *
- * উদাহরণ প্যাটার্ন (দেখো hooks/useUser.ts):
- *   export function useArticles(id: number) {
- *     return useQuery({ queryKey: ["articles", id], queryFn: () => getX(id) });
- *   }
- */
+import { useQuery } from "@tanstack/react-query";
 
-// TODO: Articles মডিউলের hook লেখো
-export {};
+import { getArticleBySlug, listArticles, listComments, listTrendingArticles } from "@/api/articles";
+
+export function useArticles(categorySlug?: string, limit = 20) {
+  return useQuery({
+    queryKey: ["articles", categorySlug, limit],
+    queryFn: () => listArticles({ category_slug: categorySlug, limit }),
+  });
+}
+
+export function useArticle(slug: string) {
+  return useQuery({
+    queryKey: ["article", slug],
+    queryFn: () => getArticleBySlug(slug),
+    enabled: !!slug,
+  });
+}
+
+export function useComments(slug: string) {
+  return useQuery({
+    queryKey: ["comments", slug],
+    queryFn: () => listComments(slug),
+    enabled: !!slug,
+  });
+}
+
+
+export function useTrendingArticles(limit = 5) {
+  return useQuery({
+    queryKey: ["trendingArticles", limit],
+    queryFn: () => listTrendingArticles(limit),
+    staleTime: 2 * 60_000, // ভিউ-কাউন্ট প্রতি রিকোয়েস্টে বদলায় না, ২ মিনিট cache যথেষ্ট
+  });
+}
+
+export function useInstitutionArticles(institutionSlug: string, limit = 20) {
+  return useQuery({
+    queryKey: ["articles", "institution", institutionSlug, limit],
+    queryFn: () => listArticles({ institution_slug: institutionSlug, limit }),
+    enabled: !!institutionSlug,
+  });
+}
+
+export function useCampusArticles(institutionTypeId: number, limit = 20) {
+  return useQuery({
+    queryKey: ["articles", "campus", institutionTypeId, limit],
+    queryFn: () =>
+      listArticles({
+        category_slug: "campus",
+        institution_type_id: institutionTypeId || undefined,
+        limit,
+      }),
+  });
+}

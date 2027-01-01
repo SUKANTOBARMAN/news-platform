@@ -1,26 +1,31 @@
 """
-Module 10 — Behavioral Analytics & Retention
-SQLAlchemy মডেল এখানে লিখবে (Base, TimestampMixin ইনহেরিট করে)।
+Module 10 — Behavioral Analytics & Retention (মূল অংশ — পেওয়াল মিটারিং)
+টেবিল: read_histories
 
-STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন লেখা হয়নি।
-
-
-এই মডিউলের টেবিলসমূহ (পূর্ণ কলাম-বিবরণের জন্য দেখো docs/project_documentation_redesigned.pdf, Module 10):
-#   - read_histories
-#   - behavioral_metrics
-#   - user_preferences
-#   - user_recommendation_profiles
-#   - cancellation_reasons
-#   - retention_offers
-#   - churn_logs
-
-মনে রাখবে (ORM Maintenance Guide অনুযায়ী):
-- প্রতিটা ক্লাস Base, TimestampMixin ইনহেরিট করবে (প্রয়োজন অনুযায়ী)
-- snake_case টেবিল নাম, বহুবচন (__tablename__ = "...")
-- Mapped[type] প্রতিটা কলামে, nullable= এক্সপ্লিসিট
-- নতুন মডেল লেখার পর app/models/__init__.py-এ ইম্পোর্ট যোগ করতে ভুলো না
-  (নাহলে Alembic autogenerate নতুন টেবিল দেখবে না)
+নোট — সরলীকরণ: মূল ব্লুপ্রিন্টে এই টেবিল মাসভিত্তিক পার্টিশনড (দেখো Query
+নোট, অধ্যায় ১৯) -- এই প্রথম পাসে পার্টিশনিং বাদ দেওয়া হয়েছে (ডেটা কম থাকা
+অবস্থায় দরকার নেই), স্কেল বাড়লে migration দিয়ে পার্টিশন যোগ করা যাবে।
+BehavioralMetric, UserPreference, UserRecommendationProfile, ChurnLog আপাতত
+বাদ দেওয়া হয়েছে।
 """
-from app.models.base import Base, TimestampMixin  # noqa: F401
+from datetime import datetime
 
-# TODO: এখানে Analytics মডিউলের ক্লাস লেখো
+from sqlalchemy import ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base
+
+
+class ReadHistory(Base):
+    """
+    প্রতিটা আর্টিকেল-পড়া ইভেন্ট -- পেওয়াল মিটারিং-এর ভিত্তি (এই মাসে কয়টা
+    আর্টিকেল পড়েছে গণনা করতে এখান থেকেই কুয়েরি হয়)।
+    """
+
+    __tablename__ = "read_histories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    device_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"))
+    read_at: Mapped[datetime] = mapped_column()

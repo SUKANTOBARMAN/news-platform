@@ -1,0 +1,25 @@
+.embed-card { margin: 1.25rem 0; border: 1px solid var(--color-border, #e5e1d6); border-radius: 10px; background: var(--color-surface-sunken, #faf9f5); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; position: relative; }
+.embed-card .embed-chip, .embed-prompt .embed-chip { align-self: flex-start; font-size: 0.7rem; font-weight: 700; color: #a31d1d; background: #fbeaea; padding: 2px 8px; border-radius: 99px; }
+.embed-card .embed-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; }
+.embed-card .embed-title { font-size: 0.95rem; font-weight: 600; color: inherit; text-decoration: none; word-break: break-word; }
+.embed-card .embed-author { font-size: 0.8rem; color: #5c574a; word-break: break-all; }
+.embed-card .embed-caption { font-size: 0.8rem; color: #5c574a; }
+.embed-card .embed-load { align-self: flex-start; font-size: 0.9rem; margin-top: 0.3rem; background: #1d1b16; color: #fff; border: 0; border-radius: 6px; padding: 0.6rem 1rem; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; min-height: 44px; }
+.embed-frame { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
+.embed-original { font-size: 0.8rem; color: #5c574a; }
+.embed-editor.is-broken { border-color: #e9b4b4; background: #fff7f7; }
+.embed-editor .embed-row { display: flex; align-items: center; gap: 0.6rem; }
+.embed-editor .embed-state { font-size: 0.75rem; color: #166534; font-weight: 600; margin-left: auto; }
+.embed-editor.is-broken .embed-state { color: #a31d1d; }
+.embed-editor.is-unchecked .embed-state { color: #7a4b00; }
+.embed-editor .embed-actions { display: flex; gap: 0.5rem; }
+.embed-editor .embed-actions button { font: inherit; font-size: 0.8rem; border: 1px solid #d9d4c5; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.embed-editor .embed-warn { font-size: 0.8rem; color: #8a1215; }
+.embed-editor.ProseMirror-selectednode { outline: 2px solid #a31d1d; }
+.embed-prompt { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 2rem)); background: #fff; border: 1px solid #d9d4c5; border-radius: 10px; box-shadow: 0 12px 32px rgba(29,27,22,.2); padding: 1rem; }
+.embed-prompt-title { font-weight: 600; margin-bottom: 0.7rem; }
+.embed-prompt-card { display: flex; gap: 0.8rem; background: #faf9f5; border: 1px solid #e5e1d6; border-radius: 8px; padding: 0.6rem; }
+.embed-prompt-card img { width: 140px; height: 80px; object-fit: cover; border-radius: 6px; flex: none; }
+.embed-prompt-name { font-size: 0.9rem; font-weight: 600; margin-top: 4px; word-break: break-word; }
+.embed-prompt-sub { font-size: 0.8rem; color: #5c574a; margin-top: 2px; }
+.embed-prompt-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }

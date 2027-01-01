@@ -1,13 +1,28 @@
-/**
- * Module 19 — Revenue Analytics & Attribution
- * axios দিয়ে backend /revenue endpoint-এ কল করার ফাংশন এখানে লিখবে।
- *
- * STUB — এখানে এখনো কোনো ইমপ্লিমেন্টেশন নেই।
+import { apiClient } from "@/api/client";
+import type { ContentSnapshot, TopArticleRevenue } from "@/types";
 
- * উদাহরণ প্যাটার্ন (দেখো api/users.ts):
- *   import { apiClient } from "@/api/client";
- *   export async function getX(id: number) { ... }
- */
-// import { apiClient } from "@/api/client"; // TODO: ফাংশন লেখার সময় আনকমেন্ট করো
+export async function getTopArticlesByRevenue(
+  days = 30,
+  limit = 10,
+): Promise<TopArticleRevenue[]> {
+  const { data } = await apiClient.get<TopArticleRevenue[]>("/admin/revenue/top-articles", {
+    params: { days, limit },
+  });
+  return data;
+}
 
-// TODO: Revenue মডিউলের API ফাংশন লেখো
+export async function generateSnapshots(snapshotDate: string): Promise<ContentSnapshot[]> {
+  const { data } = await apiClient.post<ContentSnapshot[]>(
+    "/admin/revenue/snapshots/generate",
+    null,
+    { params: { snapshot_date: snapshotDate } },
+  );
+  return data;
+}
+
+export async function listSnapshots(articleId: number): Promise<ContentSnapshot[]> {
+  const { data } = await apiClient.get<ContentSnapshot[]>("/admin/revenue/snapshots", {
+    params: { article_id: articleId },
+  });
+  return data;
+}

@@ -35,19 +35,66 @@ services:
     build:
       context: ./backend
       target: development
+      args:
+        INSTALL_WHISPER: ${INSTALL_WHISPER:-false}
     restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      TRANSCRIBE_PROVIDER: ${TRANSCRIBE_PROVIDER:-whisper}
+      TRANSCRIBE_WHISPER_MODEL: ${TRANSCRIBE_WHISPER_MODEL:-small}
+      DATABASE_URL: mysql+pymysql://news_user:news_password@db:3306/news_platform
+      REDIS_URL: redis://redis:6379/0
+      COLLAB_ENABLED: ${COLLAB_ENABLED:-false}
+      COLLAB_SERVICE_TOKEN: ${COLLAB_SERVICE_TOKEN:-}
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend:/app
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["celery"]
+    build:
+      context: ./backend
+      target: development
+    restart: unless-stopped
+    command: celery -A app.worker worker -l info
     env_file:
       - ./backend/.env
     environment:
       DATABASE_URL: mysql+pymysql://news_user:news_password@db:3306/news_platform
       REDIS_URL: redis://redis:6379/0
-    ports:
-      - "8001:8000"
+      CELERY_ENABLED: "true"
     volumes:
       - ./backend:/app
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    profiles: ["celery"]
+    build:
+      context: ./backend
+      target: development
+    restart: unless-stopped
+    command: celery -A app.worker beat -l info
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: mysql+pymysql://news_user:news_password@db:3306/news_platform
+      REDIS_URL: redis://redis:6379/0
+      CELERY_ENABLED: "true"
+    volumes:
+      - ./backend:/app
+    depends_on:
       redis:
         condition: service_healthy
 
@@ -59,10 +106,34 @@ services:
     environment:
       VITE_API_BASE_URL: /api/v1
     ports:
-      - "5173:5173"
+      - "3000:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    depends_on:
+      - backend
+  
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+
+  # রিয়েল-টাইম সহ-সম্পাদনা (ঐচ্ছিক): docker compose --profile collab up -d
+  collab:
+    profiles: ["collab"]
+    build:
+      context: ./collab
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+      COLLAB_SERVICE_TOKEN: ${COLLAB_SERVICE_TOKEN:-}
+      COLLAB_MAX_WRITERS: "10"
+      ALLOWED_ORIGINS: ${COLLAB_ALLOWED_ORIGINS:-}
+    ports:
+      - "4321:1234"
     depends_on:
       - backend
 

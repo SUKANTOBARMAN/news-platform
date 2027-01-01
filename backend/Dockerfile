@@ -12,20 +12,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     default-libmysqlclient-dev \
     pkg-config \
     curl \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-dev.txt ./
+COPY requirements.txt requirements-dev.txt requirements-transcribe.txt ./
+# true দিলে নিজের সার্ভারে অডিও-থেকে-লেখা (faster-whisper) যুক্ত হয় — ইমেজ বড় হয়
+ARG INSTALL_WHISPER=false
 
 # --- development target (used by docker-compose for local dev) ---
 FROM base AS development
-RUN pip install -r requirements-dev.txt
+ARG INSTALL_WHISPER=false
+RUN pip install -r requirements-dev.txt && if [ "$INSTALL_WHISPER" = "true" ]; then pip install -r requirements-transcribe.txt; fi
 COPY . .
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 # --- production target ---
 FROM base AS production
-RUN pip install -r requirements.txt
+ARG INSTALL_WHISPER=false
+RUN pip install -r requirements.txt && if [ "$INSTALL_WHISPER" = "true" ]; then pip install -r requirements-transcribe.txt; fi
 COPY . .
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]

@@ -1,0 +1,25 @@
+.badge-status, .badge-priority { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; }
+.status-open { background-color: #fff3cd; color: #856404; }
+.status-in_progress { background-color: #cce5ff; color: #004085; }
+.status-resolved, .status-closed { background-color: #d4edda; color: #2e7d32; }
+.priority-urgent, .priority-high { background-color: #f8d7da; color: #721c24; }
+.priority-normal, .priority-low { background-color: #e2e3e5; color: #383d41; }
+
+.tickets-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+.ticket-list-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 1rem 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.ticket-subject { font-weight: bold; margin: 0 0 0.25rem 0; }
+.ticket-number { font-size: 0.75rem; color: #888; }
+
+.ticket-thread { background: white; padding: 1.5rem; border-radius: var(--radius-md); max-width: 700px; box-shadow: var(--shadow-sm); }
+.ticket-thread-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1rem; }
+.ticket-badges { display: flex; gap: 0.5rem; }
+.ticket-replies { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.ticket-reply { background-color: #f9f9f9; padding: 0.75rem 1rem; border-radius: var(--radius-md); position: relative; }
+.reply-mine { background-color: #e8f4fd; align-self: flex-end; }
+.reply-internal { background-color: #fff3cd; border: 1px dashed #e0a800; }
+.internal-label { font-size: 0.7rem; font-weight: bold; color: #856404; display: block; margin-bottom: 0.25rem; }
+.reply-time { font-size: 0.7rem; color: #999; display: block; margin-top: 0.25rem; }
+.no-replies { color: #888; font-style: italic; }
+.ticket-reply-form { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid #eee; padding-top: 1rem; }
+.ticket-reply-form textarea { padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical; }
+.resolve-button { margin-bottom: 1rem; }

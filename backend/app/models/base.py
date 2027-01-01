@@ -25,3 +25,11 @@ class TimestampMixin:
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now()
     )
+
+
+class SoftDeleteMixin:
+    """মুছলে আসলে deleted_at বসে — সব SELECT-এ স্বয়ংক্রিয়ভাবে বাদ পড়ে (app/core/orm_events.py)।
+    রিসাইকেল বিন থেকে ৩০ দিন পর্যন্ত ফেরানো যায়।"""
+
+    deleted_at: Mapped[datetime | None] = mapped_column(nullable=True, index=True)
+    deleted_by_id: Mapped[int | None] = mapped_column(nullable=True)
