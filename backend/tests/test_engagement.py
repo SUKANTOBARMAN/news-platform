@@ -18,7 +18,8 @@ def _published_article(client, slug="engage-test"):
         headers=editor_headers,
         json={"headline": "এনগেজমেন্ট টেস্ট", "slug": slug, "primary_category_id": category_id},
     ).json()["id"]
-    client.post(f"/api/v1/editorial/articles/{article_id}/publish")
+    from tests.conftest import publish_via_workflow
+    publish_via_workflow(client, article_id, editor_headers)
     return article_id
 
 

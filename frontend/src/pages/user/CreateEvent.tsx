@@ -1,10 +1,12 @@
 import { useState } from "react";
 import "@/pages/public/misc.css"
+import CoverPicker from "@/components/common/CoverPicker";
 import { useCreateEvent } from "@/hooks/useEvents";
 
 export default function CreateEventPage() {
   const createMutation = useCreateEvent();
 
+  const [cover, setCover] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
@@ -26,7 +28,7 @@ export default function CreateEventPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    createMutation.mutate(formData);
+    createMutation.mutate({ ...formData, cover });
   }
 
   return (
@@ -79,6 +81,8 @@ export default function CreateEventPage() {
           />
           ভার্চুয়াল ইভেন্ট
         </label>
+
+        <CoverPicker file={cover} onChange={setCover} />
 
         {createMutation.isError && <p className="form-error">তৈরি করা যায়নি — slug হয়তো আগে থেকেই আছে।</p>}
 

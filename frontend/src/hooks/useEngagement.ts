@@ -147,3 +147,10 @@ export function useUnfollow() {
     },
   });
 }
+export function useRemoveBookmark() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (articleId: number) => removeBookmark(articleId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+  });
+}

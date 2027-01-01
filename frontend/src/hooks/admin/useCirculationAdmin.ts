@@ -4,6 +4,7 @@ import {
   createContract,
   createInvoice,
   getInvoice,
+  listInvoices,
   getTrackedInvoiceIds,
   listContracts,
   markInvoicePaid,
@@ -37,6 +38,7 @@ export function useCreateContract() {
 }
 
 export function useCreateInvoice() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       userId,
@@ -51,6 +53,7 @@ export function useCreateInvoice() {
     }) => createInvoice(userId, periodStart, periodEnd, items),
     onSuccess: (invoice) => {
       trackInvoiceId(invoice.id);
+      queryClient.invalidateQueries({ queryKey: ["admin", "invoices"] });
     },
   });
 }
@@ -84,6 +87,10 @@ export function useMarkInvoicePaid(invoiceId: number) {
     mutationFn: () => markInvoicePaid(invoiceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "invoice", invoiceId] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "invoices"] });
     },
   });
+}
+export function useInvoices() {
+  return useQuery({ queryKey: ["admin", "invoices"], queryFn: () => listInvoices() });
 }

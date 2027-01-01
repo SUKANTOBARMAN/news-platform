@@ -10,7 +10,7 @@ from datetime import date, datetime
 from sqlalchemy import Date, ForeignKey, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, SoftDeleteMixin
 
 
 class AdZone(Base, TimestampMixin):
@@ -55,7 +55,7 @@ class ClassifiedCategory(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(default=True)
 
 
-class ClassifiedAd(Base, TimestampMixin):
+class ClassifiedAd(Base, TimestampMixin, SoftDeleteMixin):
     """ইউজার-পোস্টেড শ্রেণীবদ্ধ বিজ্ঞাপন।"""
 
     __tablename__ = "classified_ads"
@@ -72,3 +72,4 @@ class ClassifiedAd(Base, TimestampMixin):
     # pending, active, expired, sold, removed
     views_count: Mapped[int] = mapped_column(default=0)
     expires_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    cover_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)

@@ -3,7 +3,9 @@ Shared FastAPI dependencies -- get_db, get_current_user ইত্যাদি �
 """
 from collections.abc import Generator
 
-from fastapi import Depends, HTTPException, status
+from datetime import timezone
+
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from sqlalchemy import select
@@ -40,9 +42,23 @@ def get_current_user(
         raise credentials_exception from e
 
     user = db.scalar(select(User).where(User.id == user_id))
-    if user is None:
+    if user is None or not user.is_active:
         raise credentials_exception
+    if _token_revoked(user, payload):
+        raise credentials_exception
+    db.info["actor_id"] = user.id  # স্বয়ংক্রিয় অডিট লগের জন্য (app/core/orm_events.py)
     return user
+
+
+def _token_revoked(user: User, payload: dict) -> bool:
+    """পাসওয়ার্ড বদল/লগআউট-অল-এর আগে ইস্যু হওয়া টোকেন বাতিল।"""
+    valid_after = user.tokens_valid_after
+    iat = payload.get("iat")
+    if valid_after is None:
+        return False
+    if iat is None:
+        return True
+    return float(iat) < valid_after.replace(tzinfo=timezone.utc).timestamp()
 
 
 def get_current_user_optional(
@@ -65,7 +81,10 @@ def get_current_user_optional(
     except (JWTError, ValueError):
         return None
 
-    return db.scalar(select(User).where(User.id == user_id))
+    user = db.scalar(select(User).where(User.id == user_id))
+    if not user or not user.is_active or _token_revoked(user, payload):
+        return None
+    return user
 
 
 def require_permission(permission_name: str):
@@ -76,6 +95,38 @@ def require_permission(permission_name: str):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"এই কাজের জন্য '{permission_name}' পারমিশন দরকার",
+            )
+        return current_user
+
+    return checker
+
+
+def require_any_permission(*permission_names: str):
+    """যেকোনো একটা permission থাকলেই চলবে।"""
+
+    def checker(current_user: User = Depends(get_current_user)) -> User:
+        if not any(current_user.has_permission(p) for p in permission_names):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="এই কাজের জন্য আপনার অনুমতি নেই",
+            )
+        return current_user
+
+    return checker
+
+
+def require_read_write(read_permission: str, write_permission: str):
+    """GET/HEAD-এ read বা write যেকোনোটা, বাকি মেথডে শুধু write permission লাগবে।"""
+
+    def checker(request: Request, current_user: User = Depends(get_current_user)) -> User:
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            ok = current_user.has_permission(read_permission) or current_user.has_permission(write_permission)
+        else:
+            ok = current_user.has_permission(write_permission)
+        if not ok:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="এই কাজের জন্য আপনার অনুমতি নেই",
             )
         return current_user
 

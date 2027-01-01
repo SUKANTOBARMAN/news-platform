@@ -64,6 +64,7 @@ def test_create_event_and_ticket_tier(client):
 
     tier_resp = client.post(
         f"/api/v1/user/events/{event_id}/tiers",
+        headers=headers,
         json={"tier_name": "General", "price": 500, "quantity_available": 2},
     )
     assert tier_resp.status_code == 201
@@ -90,6 +91,7 @@ def test_buy_ticket_and_oversell_prevention(client):
 
     tier_id = client.post(
         f"/api/v1/user/events/{event_id}/tiers",
+        headers=organizer_headers,
         json={"tier_name": "VIP", "price": 1000, "quantity_available": 2},
     ).json()["id"]
 

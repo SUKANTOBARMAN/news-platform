@@ -6,6 +6,7 @@ import {
   useEditorialComments,
   useResolveEditorialCommentThread,
 } from "@/hooks/useEditorialComments";
+import MentionTextarea, { renderMentions } from "@/components/editor/MentionTextarea";
 import { formatDateTime } from "@/lib/utils";
 
 interface EditorialCommentsSidebarProps {
@@ -17,7 +18,7 @@ interface EditorialCommentsSidebarProps {
 
 interface ThreadGroup {
   commentKey: string;
-  messages: { id: number; author_id: number; body: string; created_at: string }[];
+  messages: { id: number; author_id: number; author_name?: string | null; body: string; created_at: string }[];
   isResolved: boolean;
 }
 
@@ -91,27 +92,27 @@ export default function EditorialCommentsSidebar({
             className={`comment-thread-preview ${activeCommentKey === thread.commentKey ? "comment-thread-active" : ""}`}
             onClick={() => scrollToHighlight(thread.commentKey)}
           >
-            <p className="comment-thread-first-msg">{thread.messages[0]?.body}</p>
+            <p className="comment-thread-first-msg">{renderMentions(thread.messages[0]?.body ?? "")}</p>
             <span className="comment-thread-count">{thread.messages.length} বার্তা</span>
           </button>
         ))}
       </div>
 
-      {activeThread && (
+      {activeCommentKey && (
         <div className="active-comment-thread">
-          {activeThread.messages.map((msg) => (
+          {(activeThread?.messages ?? []).map((msg) => (
             <div key={msg.id} className="comment-message">
-              <p>{msg.body}</p>
+              {msg.author_name && <strong className="comment-author">{msg.author_name}</strong>}
+              <p>{renderMentions(msg.body)}</p>
               <span className="comment-message-time">{formatDateTime(msg.created_at)}</span>
             </div>
           ))}
 
           <form onSubmit={handleReply} className="comment-reply-form">
-            <textarea
+            <MentionTextarea
               value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
-              placeholder="রিপ্লাই লেখো..."
-              rows={2}
+              onChange={setReplyText}
+              placeholder={activeThread ? "রিপ্লাই লেখো… (@ দিয়ে কাউকে উল্লেখ করো)" : "নোট লেখো… (@ দিয়ে কাউকে উল্লেখ করো)"}
             />
             <div className="comment-reply-actions">
               <button type="submit" className="btn-secondary" disabled={addMutation.isPending || !replyText.trim()}>
@@ -120,7 +121,8 @@ export default function EditorialCommentsSidebar({
               <button
                 type="button"
                 className="btn-secondary comment-resolve-btn"
-                onClick={() => handleResolve(activeThread.commentKey)}
+                onClick={() => handleResolve(activeCommentKey)}
+                disabled={!activeThread}
               >
                 ✓ সমাধান হয়েছে
               </button>

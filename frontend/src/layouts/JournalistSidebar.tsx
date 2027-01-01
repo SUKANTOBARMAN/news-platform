@@ -17,7 +17,10 @@ export default function JournalistSidebar() {
 
   // journalist হলে "রিভিউ" গ্রুপ (অন্য কারো লেখা রিভিউ করার জায়গা) দেখানো হয় না
   const visibleGroups = currentUser?.is_journalist
-    ? JOURNALIST_NAV_GROUPS.filter((g) => g.id !== "review")
+    ? JOURNALIST_NAV_GROUPS.filter((g) => g.id !== "review").map((g) => ({
+        ...g,
+        links: g.links.filter((l) => l.to !== "/editorial/newsroom/assignments" && l.to !== "/editorial/newsroom/desks"),
+      }))
     : JOURNALIST_NAV_GROUPS;
 
   const [openGroups, setOpenGroups] = useState<Set<string>>(() =>

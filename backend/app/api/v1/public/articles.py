@@ -1,11 +1,15 @@
 """Module 6+10 — আর্টিকেল রিড + পেওয়াল মিটারিং, Role: public"""
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.cache_http import cache_key, is_anonymous, private_json, public_json, respond
 from app.api.deps import get_current_user_optional, get_db
+from app.core import cache
+from app.core.config import settings
+from app.services.views import record_view
 from app.models.article import Article, ArticleRelated
 from app.models.analytics import ReadHistory
 from app.models.billing import UserEntitlement
@@ -19,6 +23,8 @@ from app.models.user import User
 from app.schemas.article import ArticleListOut, ArticleOut
 from app.schemas.engagement import CommentOut
 from app.schemas.multimedia import AudioArticleOut
+from app.services.article_media import attach_featured_images
+from app.services import headline_test as _ht
 from app.services.paywall import evaluate_access, truncate_rich_content
 
 
@@ -69,14 +75,31 @@ def _attach_institutions(db: Session, articles: list[Article]) -> None:
 
 @router.get("/", response_model=list[ArticleListOut])
 def list_articles(
+    request: Request,
     category_slug: str | None = None,
-    skip: int = 0,
-    limit: int = 20,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
     institution_slug: str | None = None,
     institution_type_id: int | None = None,  # ২. নতুন প্যারামিটার যোগ করা হলো
+    division_id: int | None = None,
+    district_id: int | None = None,
+    upazila_id: int | None = None,
 ):
+    return public_json(request, "articles", lambda: _list_articles(
+        db, category_slug, skip, limit, institution_slug, institution_type_id, division_id, district_id, upazila_id))
+
+
+def _list_articles(db, category_slug, skip, limit, institution_slug, institution_type_id,
+                   division_id=None, district_id=None, upazila_id=None):
     stmt = select(Article).where(Article.status == "published")
+    # 'আমার এলাকার খবর': একটা বিভাগ/জেলা/উপজেলা বাছলে তার নিচের সব খবর আসে (আর্টিকেলে তিন স্তরই বসানো থাকে)
+    if division_id:
+        stmt = stmt.where(Article.division_id == division_id)
+    if district_id:
+        stmt = stmt.where(Article.district_id == district_id)
+    if upazila_id:
+        stmt = stmt.where(Article.upazila_id == upazila_id)
 
     if category_slug:
         category = db.scalar(select(Category).where(Category.slug == category_slug))
@@ -102,34 +125,19 @@ def list_articles(
     stmt = stmt.order_by(Article.published_at.desc()).offset(skip).limit(limit)
     articles = list(db.scalars(stmt))
 
-    article_ids = [a.id for a in articles]
-    seo_rows = list(
-        db.scalars(
-            select(SeoMetadata).where(
-                SeoMetadata.seoable_type == "Article", SeoMetadata.seoable_id.in_(article_ids)
-            )
-        )
-    ) if article_ids else []
-    seo_by_article = {s.seoable_id: s for s in seo_rows}
-
-    asset_ids = [s.featured_image_asset_id for s in seo_rows if s.featured_image_asset_id]
-    assets = list(db.scalars(select(MediaAsset).where(MediaAsset.id.in_(asset_ids)))) if asset_ids else []
-    asset_by_id = {a.id: a for a in assets}
-
-    for article in articles:
-        seo = seo_by_article.get(article.id)
-        if seo and seo.featured_image_asset_id:
-            asset = asset_by_id.get(seo.featured_image_asset_id)
-            if asset:
-                article.featured_image_url = f"/{asset.file_path}"
-                article.featured_image_alt = asset.alt_text
+    attach_featured_images(db, articles)
+    _ht.attach(db, articles)
 
     _attach_institutions(db, articles)  # ৪. return-এর আগে হেল্পার কল করা হলো
-    return articles
+    return [ArticleListOut.model_validate(a) for a in articles]
 
 
 @router.get("/trending", response_model=list[ArticleListOut])
-def list_trending_articles(limit: int = 5, db: Session = Depends(get_db)):
+def list_trending_articles(request: Request, limit: int = Query(5, ge=1, le=50), db: Session = Depends(get_db)):
+    return public_json(request, "trending", lambda: _trending(db, limit))
+
+
+def _trending(db: Session, limit: int):
     stmt = (
         select(Article)
         .where(Article.status == "published")
@@ -138,37 +146,30 @@ def list_trending_articles(limit: int = 5, db: Session = Depends(get_db)):
     )
     articles = list(db.scalars(stmt))
 
-    article_ids = [a.id for a in articles]
-    seo_rows = list(
-        db.scalars(
-            select(SeoMetadata).where(
-                SeoMetadata.seoable_type == "Article", SeoMetadata.seoable_id.in_(article_ids)
-            )
-        )
-    ) if article_ids else []
-    seo_by_article = {s.seoable_id: s for s in seo_rows}
-    asset_ids = [s.featured_image_asset_id for s in seo_rows if s.featured_image_asset_id]
-    assets = list(db.scalars(select(MediaAsset).where(MediaAsset.id.in_(asset_ids)))) if asset_ids else []
-    asset_by_id = {a.id: a for a in assets}
-
-    for article in articles:
-        seo = seo_by_article.get(article.id)
-        if seo and seo.featured_image_asset_id:
-            asset = asset_by_id.get(seo.featured_image_asset_id)
-            if asset:
-                article.featured_image_url = f"/{asset.file_path}"
-                article.featured_image_alt = asset.alt_text
+    attach_featured_images(db, articles)
+    _ht.attach(db, articles)
 
     _attach_institutions(db, articles)  # ৪. এখানেও return-এর আগে হেল্পার কল করা হলো
-    return articles
+    return [ArticleListOut.model_validate(a) for a in articles]
 
 
 @router.get("/{slug}", response_model=ArticleOut)
 def get_article(
     slug: str,
+    request: Request,
     current_user: User | None = Depends(get_current_user_optional),
     db: Session = Depends(get_db),
 ):
+    anon = settings.CACHE_ENABLED and is_anonymous(request)
+    key = cache_key(request, "article") if anon else None
+    if key:
+        hit = cache.get(key)
+        if hit:  # অতিথি + আনলকড আর্টিকেলের ক্যাশ-হিট: DB-তে শুধু (ব্যাচ-করা) ভিউ-কাউন্ট
+            aid, _, body = hit.partition(b"\n")
+            record_view(db, int(aid))
+            db.commit()
+            return respond(request, body, settings.PUBLIC_CACHE_TTL)
+
     stmt = (
         select(Article)
         .where(Article.slug == slug, Article.status == "published")
@@ -190,40 +191,42 @@ def get_article(
             )
         )
 
-    seo = db.scalar(
-        select(SeoMetadata).where(
-            SeoMetadata.seoable_id == article.id, SeoMetadata.seoable_type == "Article"
-        )
-    )
-    if seo and seo.featured_image_asset_id:
-        asset = db.scalar(select(MediaAsset).where(MediaAsset.id == seo.featured_image_asset_id))
-        if asset:
-            article.featured_image_url = f"/{asset.file_path}"
-            article.featured_image_alt = asset.alt_text
-            article.featured_image_caption = asset.caption
-            article.featured_image_focal_x = asset.focal_x
-            article.featured_image_focal_y = asset.focal_y
+    attach_featured_images(db, [article], detail=True)
 
     _attach_institutions(db, [article])
-    article.view_count += 1
+    # অ্যাটমিক ইনক্রিমেন্ট (read-modify-write নয়) — একসাথে অনেক পাঠকে কাউন্ট হারায় না
+    record_view(db, article.id)  # Redis থাকলে ব্যাচে, নইলে সরাসরি অ্যাটমিক UPDATE
     db.commit()
     db.refresh(article)
+    attach_featured_images(db, [article], detail=True)
 
     # সতর্কতা অনুযায়ী: ORM অবজেক্টে সরাসরি পরিবর্তন না করে Pydantic কপি বানানো হচ্ছে
+    _ht.attach(db, [article])
     out = ArticleOut.model_validate(article)
     out.is_locked = access.locked
     out.locked_reason = access.reason
     out.remaining_free = access.remaining_free
+    if out.rich_content:
+        from app.services import richtext as _rt
+        out.rich_content = _rt.strip_internal(out.rich_content)  # ফ্যাক্ট-চেক নোট পাঠকের কাছে যায় না
     if access.locked:
         out.rich_content = truncate_rich_content(out.rich_content)
         out.blocks = out.blocks[:3]
-    return out
+    if key and not access.locked:
+        import json
+
+        from fastapi.encoders import jsonable_encoder
+
+        body = json.dumps(jsonable_encoder(out), ensure_ascii=False).encode()
+        cache.put(key, f"{article.id}\n".encode() + body, settings.PUBLIC_CACHE_TTL)
+        return respond(request, body, settings.PUBLIC_CACHE_TTL)
+    return private_json(out)
 
 
 
 @router.get("/{slug}/comments", response_model=list[CommentOut])
 def list_comments(slug: str, db: Session = Depends(get_db)):
-    article = db.scalar(select(Article).where(Article.slug == slug))
+    article = db.scalar(select(Article).where(Article.slug == slug, Article.status == "published"))
     if not article:
         raise HTTPException(status_code=404, detail="আর্টিকেল পাওয়া যায়নি")
 
@@ -237,7 +240,7 @@ def list_comments(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/{slug}/audio", response_model=AudioArticleOut)
 def get_article_audio(slug: str, db: Session = Depends(get_db)):
-    article = db.scalar(select(Article).where(Article.slug == slug))
+    article = db.scalar(select(Article).where(Article.slug == slug, Article.status == "published"))
     if not article:
         raise HTTPException(status_code=404, detail="আর্টিকেল পাওয়া যায়নি")
 
@@ -249,7 +252,7 @@ def get_article_audio(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/{slug}/related", response_model=list[ArticleListOut])
 def get_related_articles(slug: str, db: Session = Depends(get_db)):
-    article = db.scalar(select(Article).where(Article.slug == slug))
+    article = db.scalar(select(Article).where(Article.slug == slug, Article.status == "published"))
     if not article:
         raise HTTPException(status_code=404, detail="আর্টিকেল পাওয়া যায়নি")
 
@@ -259,4 +262,6 @@ def get_related_articles(slug: str, db: Session = Depends(get_db)):
         .where(ArticleRelated.article_id == article.id, Article.status == "published")
         .order_by(ArticleRelated.sort_order)
     )
-    return list(db.scalars(stmt))
+    rel = list(db.scalars(stmt))
+    _ht.attach(db, rel)
+    return rel

@@ -97,8 +97,8 @@ def test_generate_snapshot(client):
     client.get("/api/v1/public/articles/snapshot-article", headers=reader_headers)
     client.get("/api/v1/public/articles/snapshot-article")
 
-    from datetime import date
-    today = date.today().isoformat()
+    from datetime import datetime, timezone
+    today = datetime.now(timezone.utc).date().isoformat()  # ডেটা UTC-তে সংরক্ষিত — স্থানীয় টাইমজোন নয়
 
     resp = client.post(f"/api/v1/admin/revenue/snapshots/generate?snapshot_date={today}")
     assert resp.status_code == 200

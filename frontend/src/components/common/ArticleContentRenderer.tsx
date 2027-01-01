@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { generateHTML } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/react";
 
+import { activateEmbedCard } from "@/lib/embedUrl";
+import "@/components/editor/embed.css";
 import ImageLightbox, { type LightboxImage } from "@/components/common/ImageLightbox";
 import { getReadOnlyExtensions } from "@/components/editor/extensions/editorExtensions";
 import "@/components/common/gallery.css";
@@ -38,6 +40,11 @@ export default function ArticleContentRenderer({ content }: ArticleContentRender
 
     function handleClick(e: MouseEvent) {
       const target = e.target as HTMLElement;
+      // সোশ্যাল এমবেড: "দেখুন" চাপলে তবেই লোড (তার আগে কোনো তৃতীয় পক্ষের স্ক্রিপ্ট নয়)
+      if (target.closest("button.embed-load")) {
+        const card = target.closest<HTMLElement>('[data-type="social-embed"]');
+        if (card) { activateEmbedCard(card); return; }
+      }
       if (target.tagName !== "IMG") return;
 
       const figure = target.closest("figure") as HTMLElement | null;

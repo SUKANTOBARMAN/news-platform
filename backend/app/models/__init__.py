@@ -4,10 +4,13 @@ Central export — app/models/__init__.py
 অবশ্যই ইম্পোর্ট যোগ করতে হবে -- নাহলে Alembic autogenerate নতুন টেবিল "দেখতে" পাবে না।
 """
 from app.models.base import Base, TimestampMixin
-from app.models.user import Otp, Permission, Role, User, UserDevice
+from app.models.user import AuthToken, Otp, Permission, RefreshToken, Role, User, UserDevice
 from app.models.taxonomy import Category, Tag, Topic
-from app.models.article import Article, ArticleAuthor, ArticleBlock, ArticleRevision, EditorialLock, ArticleTranslation, ContentEmbargo, ArticleRelated
-from app.models.engagement import ArticleReaction, Bookmark, Comment, CommentReaction, Following, Puzzle, UserPuzzleSession
+from app.models.article import SlugRedirect, ArticleStatusHistory, Article, ArticleAuthor, ArticleBlock, ArticleRevision, EditorialLock, ArticleTranslation, ContentEmbargo, ArticleRelated, ArticleCollabState
+from app.models.transcription import TranscriptionJob
+from app.models.headline_test import HeadlineExperiment, HeadlineExperimentStat
+from app.models.homepage import Columnist, Gallery, GalleryItem, GeoDistrict, GeoDivision, GeoUpazila, HomeSlot
+from app.models.engagement import ArticleReaction, Bookmark, Comment, CommentReaction, CommentReport, Following, Puzzle, UserPuzzleSession
 from app.models.billing import (
     InstitutionalAccount, InstitutionalDomain, PaywallRule,
     Plan, Subscription, SubscriptionEvent, Transaction, UserEntitlement, InAppPurchase
@@ -15,10 +18,10 @@ from app.models.billing import (
 from app.models.media import MediaAsset
 from app.models.analytics import ReadHistory
 from app.models.experiments import FeatureFlag
-from app.models.settings import Menu, MenuItem, Page, Setting
+from app.models.settings import Menu, MenuItem, Page, PageRevision, Setting
 from app.models.marketing import Notification, Poll, PollOption, PollVote
 from app.models.multimedia import AudioArticle, LiveEvent, LiveUpdate, Podcast, PodcastEpisode
-from app.models.newsroom import EditorialAssignment, EditorialDesk, StoryPitch
+from app.models.newsroom import EditorialAssignment, EditorialDesk, EditorialDeskCategory, EditorialDeskMember, StoryPitch, SpellingWord
 from app.models.revenue import ContentPerformanceSnapshot, RevenueAttribution
 from app.models.ads import AdCampaign, AdZone, ClassifiedAd, ClassifiedCategory
 from app.models.circulation import FreelancerContract, FreelancerInvoice, InvoiceItem
@@ -60,17 +63,18 @@ from app.models.institution import Institution
 __all__ = [
     "Base", "TimestampMixin", "User", "UserDevice", "Otp", "Role", "Permission",
     "Category", "Tag", "Topic",
-    "Article", "ArticleBlock", "ArticleRevision", "EditorialLock", "ArticleAuthor", "ArticleTranslation", "ContentEmbargo",
+    "Article", "ArticleStatusHistory", "SlugRedirect", "ArticleBlock", "ArticleRevision", "EditorialLock", "ArticleCollabState", "TranscriptionJob", "HeadlineExperiment", "HeadlineExperimentStat", "ArticleAuthor", "ArticleTranslation", "ContentEmbargo",
     "Comment", "CommentReaction", "ArticleReaction", "Bookmark", "Following", "Puzzle", "UserPuzzleSession",
     "Plan", "Subscription", "Transaction", "UserEntitlement", "InstitutionalAccount", "InstitutionalDomain", "PaywallRule", "SubscriptionEvent",
     "MediaAsset", "ReadHistory", "FeatureFlag",
     "Setting", "Page", "Menu", "MenuItem", "SecureTip", "InAppPurchase", "OfflineDownload",
     "Notification", "Poll", "PollOption", "PollVote",
     "LiveEvent", "LiveUpdate", "Podcast", "PodcastEpisode", "AudioArticle",
-    "EditorialDesk", "StoryPitch", "EditorialAssignment", "ArticleRelated",
+    "EditorialDesk", "StoryPitch", "SpellingWord", "EditorialAssignment", "ArticleRelated",
     "RevenueAttribution", "ContentPerformanceSnapshot",
     "AdZone", "AdCampaign", "ClassifiedCategory", "ClassifiedAd", "WireSource", "WireIngestion", "SyndicationPartner", "SyndicatedArticle",
     "FreelancerContract", "FreelancerInvoice", "InvoiceItem",
     "FactCheck", "ArticleCorrection", "Event", "TicketTier", "EventAttendee", "SocialAccount", "SocialPost",
     "UserConsent", "SupportTicket", "TicketReply", "DataDeletionRequest", "GdprDataExport", "SeoMetadata", "ActivityLog", "Webhook", "WebhookLog", "Institution"
 ]
+from app.core import orm_events  # noqa: E402,F401  (soft-delete ফিল্টার + স্বয়ংক্রিয় অডিট লগ)

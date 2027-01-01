@@ -4,6 +4,7 @@ import {
   addMenuItem,
   createMenu,
   createPage,
+  listAdminPages,
   listAllSettings,
   updatePage,
   upsertSetting,
@@ -79,5 +80,28 @@ export function useAddMenuItem(menuId: number, menuSlug: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["menu", menuSlug] });
     },
+  });
+}
+export function useAdminPages() {
+  return useQuery({ queryKey: ["admin", "pages"], queryFn: listAdminPages });
+}
+
+export function useUpdatePageById() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: Partial<PageCreatePayload> & { is_active?: boolean } }) =>
+      updatePage(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "pages"] }),
+  });
+}
+
+
+import { deletePage } from "@/api/settings";
+
+export function useDeletePage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => deletePage(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "pages"] }),
   });
 }

@@ -69,3 +69,48 @@ class AssignmentOut(BaseModel):
     pitch_id: int | None = None
     article_id: int | None = None
     completed_at: datetime | None = None
+
+
+class DeskUpdate(BaseModel):
+    name: str | None = None
+    parent_desk_id: int | None = None
+    desk_head_id: int | None = None
+    is_active: bool | None = None
+
+
+class PitchUpdate(BaseModel):
+    desk_id: int | None = None
+    headline_draft: str | None = None
+    pitch_text: str | None = None
+
+
+class AssignmentUpdate(BaseModel):
+    story_brief: str | None = None
+    deadline: datetime | None = None
+    priority: str | None = None
+    desk_id: int | None = None
+
+
+class ReassignIn(BaseModel):
+    assigned_to: int
+    note: str | None = None
+
+
+class DraftFromAssignmentIn(BaseModel):
+    primary_category_id: int
+    headline: str | None = None
+    slug: str | None = None
+
+
+class AssignmentListItem(AssignmentOut):
+    is_overdue: bool = False
+    assignee_name: str | None = None
+    desk_name: str | None = None
+    created_at: datetime | None = None
+
+
+class PagedAssignments(BaseModel):
+    items: list[AssignmentListItem]
+    total: int
+    skip: int
+    limit: int

@@ -20,7 +20,7 @@ from app.schemas.compliance import (
 import secrets
 
 from app.models.compliance import Webhook, WebhookLog
-from app.schemas.compliance import WebhookCreate, WebhookLogOut, WebhookOut
+from app.schemas.compliance import WebhookCreate, WebhookLogOut, WebhookOut, WebhookUpdate
 from app.services.webhook_service import dispatch_webhook_event
 from app.models.compliance import SecureTip
 from app.schemas.compliance import TipAdminOut, TipStatusUpdateIn
@@ -253,3 +253,29 @@ def update_tip_status(tip_id: int, payload: TipStatusUpdateIn, db: Session = Dep
     db.commit()
     db.refresh(tip)
     return tip
+
+
+@router.get("/webhooks/{webhook_id}", response_model=WebhookOut)
+def get_webhook(webhook_id: int, db: Session = Depends(get_db)):
+    from app.api.crud import get_or_404
+    return get_or_404(db, Webhook, webhook_id, "ওয়েবহুক পাওয়া যায়নি")
+
+
+@router.patch("/webhooks/{webhook_id}", response_model=WebhookOut)
+def update_webhook(webhook_id: int, payload: WebhookUpdate, db: Session = Depends(get_db)):
+    from app.api.crud import apply_update, get_or_404
+    hook = get_or_404(db, Webhook, webhook_id, "ওয়েবহুক পাওয়া যায়নি")
+    apply_update(hook, payload)
+    db.commit()
+    db.refresh(hook)
+    return hook
+
+
+@router.post("/webhooks/{webhook_id}/rotate-secret", response_model=WebhookOut)
+def rotate_webhook_secret(webhook_id: int, db: Session = Depends(get_db)):
+    from app.api.crud import get_or_404
+    hook = get_or_404(db, Webhook, webhook_id, "ওয়েবহুক পাওয়া যায়নি")
+    hook.secret_key = secrets.token_hex(32)
+    db.commit()
+    db.refresh(hook)
+    return hook

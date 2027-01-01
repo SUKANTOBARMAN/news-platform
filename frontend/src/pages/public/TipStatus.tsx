@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import "@/pages/public/misc.css"
 import { useCheckTipStatus } from "@/hooks/useTips";
 
+const STEPS = ["new", "reviewing", "investigating", "closed"];
+
 const STATUS_LABELS: Record<string, string> = {
   new: "নতুন — এখনো রিভিউ হয়নি",
   reviewing: "রিভিউ হচ্ছে",
@@ -24,22 +26,30 @@ export default function TipStatusPage() {
 
   return (
     <div className="auth-form-container">
-      <h2>টিপের স্ট্যাটাস চেক করো</h2>
+      <h2>টিপের অবস্থা দেখুন</h2>
       <form onSubmit={handleSubmit} className="auth-form">
         <label>
-          তোমার ট্র্যাকিং কোড
+          আপনার ট্র্যাকিং কোড
           <input value={code} onChange={(e) => setCode(e.target.value)} required />
         </label>
         <button type="submit" className="btn-primary">
-          চেক করো
+          দেখুন
         </button>
       </form>
 
       {isLoading && <p>লোড হচ্ছে...</p>}
       {isError && submittedCode && <p className="form-error">এই কোড দিয়ে কোনো টিপ পাওয়া যায়নি।</p>}
       {status && (
-        <div className="info-banner">
-          <p>স্ট্যাটাস: {STATUS_LABELS[status.status] ?? status.status}</p>
+        <div className="tip-steps">
+          <p className="tip-current">{STATUS_LABELS[status.status] ?? status.status}</p>
+          <ol>
+            {STEPS.map((st, i) => (
+              <li key={st} className={i <= STEPS.indexOf(status.status) ? "is-done" : ""}>
+                <span>{i <= STEPS.indexOf(status.status) ? "✓" : ""}</span>
+                {{ new: "জমা হয়েছে", reviewing: "যাচাই চলছে", investigating: "তদন্ত চলছে", closed: "সম্পন্ন" }[st]}
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>

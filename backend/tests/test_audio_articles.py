@@ -18,7 +18,8 @@ def _published_article(client, slug):
         headers=headers,
         json={"headline": "অডিও আর্টিকেল", "slug": slug, "primary_category_id": category_id},
     ).json()["id"]
-    client.post(f"/api/v1/editorial/articles/{article_id}/publish")
+    from tests.conftest import publish_via_workflow
+    publish_via_workflow(client, article_id, headers)  # সঠিক ওয়ার্কফ্লো (সরাসরি publish এখন আটকায়)
     return article_id
 
 

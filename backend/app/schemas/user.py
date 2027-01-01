@@ -17,7 +17,7 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=72)  # bcrypt ৭২ বাইটের পরে কাটে
 
 
 class RoleOut(BaseModel):
@@ -29,9 +29,15 @@ class RoleOut(BaseModel):
 class UserOut(UserBase):
     model_config = {"from_attributes": True}
 
+    # আউটপুটে EmailStr নয় -- admin@localhost বা .local ডোমেইনের পুরোনো/সিড করা
+    # ইমেইল থাকলে response validation ফেল করে পুরো তালিকা 500 দিত।
+    email: str | None = None
     id: int
     is_journalist: bool
     preferred_locale: str
+    is_active: bool = True
+    email_verified_at: datetime | None = None
+    last_login_at: datetime | None = None
     created_at: datetime
     roles: list[RoleOut] = []
 
@@ -45,6 +51,34 @@ class LoginIn(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    refresh_token: str | None = None
+    expires_in: int | None = None
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str
+    new_password: str = Field(min_length=10, max_length=72)
+
+
+class VerifyEmailIn(BaseModel):
+    token: str
+
+
+class SessionOut(BaseModel):
+    family_id: str
+    device_label: str | None = None
+    ip_address: str | None = None
+    created_at: datetime
+    last_used_at: datetime | None = None
+    is_current: bool = False
 
 
 # ── OTP ──
@@ -93,5 +127,40 @@ class RoleDetailOut(BaseModel):
     permissions: list[PermissionOut] = []
 
 
+class RolePermissionsIn(BaseModel):
+    permission_ids: list[int]
+
+
 class AssignRoleIn(BaseModel):
     role_id: int
+
+class UserAdminUpdate(BaseModel):
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=20)
+    preferred_locale: str | None = Field(default=None, max_length=10)
+
+
+class UserSuspendIn(BaseModel):
+    reason: str | None = None
+
+
+class RoleUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+
+
+class ProfileUpdate(BaseModel):
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=20)
+    preferred_locale: str | None = Field(default=None, max_length=10)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=72)
+    new_password: str = Field(min_length=10, max_length=72)
+
+
+class DeviceUpdate(BaseModel):
+    is_notifications_enabled: bool | None = None
+    fcm_token: str | None = None

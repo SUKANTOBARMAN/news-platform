@@ -71,3 +71,15 @@
 .setting-input-group input { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
 .known-pages-list, .menu-items-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
 .page-row, .menu-item-row { display: flex; gap: 1rem; align-items: center; background: white; padding: 0.75rem 1rem; border-radius: 4px; box-shadow: var(--shadow-sm); }
+/* প্রতিষ্ঠান কার্ড: সিট বার ও ডোমেইন সরানো */
+.institution-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.institution-head h3 { margin: 0; flex: 1; min-width: 0; }
+.seat-bar { margin: .75rem 0; }
+.seat-bar-head { display: flex; justify-content: space-between; font-size: .85rem; color: #555; margin-bottom: .3rem; }
+.seat-bar-track { height: 8px; background: #e9e6dc; border-radius: 4px; overflow: hidden; }
+.seat-bar-fill { height: 100%; border-radius: 4px; background: #2f7d4f; transition: width .3s; }
+.seat-bar-fill.is-warn { background: #c98a12; }
+.seat-bar-fill.is-over { background: #a4161a; }
+.seat-bar-note { margin: .35rem 0 0; font-size: .8rem; color: #a4161a; }
+.domain-x { border: 0; background: transparent; cursor: pointer; margin-left: .35rem; font-size: 1rem; line-height: 1; color: inherit; opacity: .6; }
+.domain-x:hover { opacity: 1; }

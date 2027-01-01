@@ -41,6 +41,13 @@ export async function createInvoice(
   return data;
 }
 
+export async function listInvoices(statusFilter?: string): Promise<FreelancerInvoice[]> {
+  const { data } = await apiClient.get<FreelancerInvoice[]>("/admin/circulation/invoices", {
+    params: statusFilter ? { status_filter: statusFilter } : undefined,
+  });
+  return data;
+}
+
 export async function getInvoice(invoiceId: number): Promise<FreelancerInvoice> {
   const { data } = await apiClient.get<FreelancerInvoice>(`/admin/circulation/invoices/${invoiceId}`);
   return data;

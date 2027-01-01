@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import HeadlineLink from "@/components/common/HeadlineLink";
 
 import { useTrendingArticles } from "@/hooks/useArticles";
 
@@ -8,18 +8,15 @@ export default function TrendingWidget() {
   if (isLoading || !trending || trending.length === 0) return null;
 
   return (
-    <aside className="trending-widget">
-      <h3 className="trending-widget-title">🔥 সর্বাধিক পঠিত</h3>
-      <ol className="trending-list">
+    <aside className="np-box" aria-label="সর্বাধিক পঠিত">
+      <h3 className="np-box-title">সর্বাধিক পঠিত</h3>
+      <ol className="np-popular">
         {trending.map((article, index) => (
-          <li key={article.id} className="trending-item">
-            <span className="trending-rank">{index + 1}</span>
-            <div className="trending-item-body">
-              <Link to={`/articles/${article.slug}`} className="trending-item-headline">
-                {article.headline}
-              </Link>
-              <span className="trending-item-views">{article.view_count.toLocaleString("bn-BD")} বার পঠিত</span>
-            </div>
+          <li key={article.id}>
+            <span className="np-popular-rank" aria-hidden="true">
+              {(index + 1).toLocaleString("bn-BD")}
+            </span>
+            <HeadlineLink article={article} />
           </li>
         ))}
       </ol>

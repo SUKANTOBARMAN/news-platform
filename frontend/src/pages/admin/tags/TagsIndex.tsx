@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common/UiFeedback";
 import { useState } from "react";
 
 import ErrorMessage from "@/components/common/ErrorMessage";
@@ -10,6 +11,7 @@ import { useCreateTag, useDeleteTag, useTagsAdmin } from "@/hooks/admin/useTagsA
  * ইনলাইন ফর্মই যথেষ্ট, আলাদা পেজে নেওয়ার দরকার নেই।
  */
 export default function TagsIndexPage() {
+  const confirm = useConfirm();
   const { data: tags, isLoading, isError } = useTagsAdmin();
   const createMutation = useCreateTag();
   const deleteMutation = useDeleteTag();
@@ -30,8 +32,8 @@ export default function TagsIndexPage() {
     );
   }
 
-  function handleDelete(id: number, tagName: string) {
-    if (window.confirm(`"${tagName}" ট্যাগটা কি সত্যিই ডিলিট করতে চাও?`)) {
+  async function handleDelete(id: number, tagName: string) {
+    if (await confirm({ title: "ট্যাগ ডিলিট করবেন?", message: `"${tagName}" ট্যাগটা মুছে ফেলা হবে।`, confirmLabel: "মুছে ফেলুন" })) {
       deleteMutation.mutate(id);
     }
   }

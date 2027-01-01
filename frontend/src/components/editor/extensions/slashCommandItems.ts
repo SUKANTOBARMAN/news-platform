@@ -1,5 +1,14 @@
 import type { Editor, Range } from "@tiptap/core";
 
+/** স্ল্যাশ মেনু থেকে ডায়ালগ খুলতে — FixedToolbar এই ইভেন্ট শোনে */
+export function openEditorDialog(kind: "link" | "youtube" | "audio" | "social") {
+  window.dispatchEvent(new CustomEvent("editor:dialog", { detail: kind }));
+}
+
+export function openRelatedPicker() {
+  window.dispatchEvent(new CustomEvent("editor:related"));
+}
+
 export interface SlashCommandItem {
   title: string;
   description: string;
@@ -8,13 +17,6 @@ export interface SlashCommandItem {
 }
 
 export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
-  {
-    title: "হেডিং ১",
-    description: "বড় সেকশন হেডিং",
-    icon: "H1",
-    command: ({ editor, range }) =>
-      editor.chain().focus().deleteRange(range).setNode("heading", { level: 1 }).run(),
-  },
   {
     title: "হেডিং ২",
     description: "মাঝারি সেকশন হেডিং",
@@ -78,9 +80,8 @@ export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
     description: "ইউটিউব ভিডিও এম্বেড করো",
     icon: "▶",
     command: ({ editor, range }) => {
-      const url = window.prompt("YouTube ভিডিওর URL দাও:");
       editor.chain().focus().deleteRange(range).run();
-      if (url) editor.chain().focus().setYoutubeVideo({ src: url }).run();
+      openEditorDialog("youtube");
     },
   },
   {
@@ -88,9 +89,8 @@ export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
     description: "টুইট এম্বেড করো",
     icon: "𝕏",
     command: ({ editor, range }) => {
-      const url = window.prompt("Twitter/X পোস্টের URL দাও:");
       editor.chain().focus().deleteRange(range).run();
-      if (url) editor.chain().focus().insertContent({ type: "socialEmbed", attrs: { url, platform: "twitter" } }).run();
+      openEditorDialog("social");
     },
   },
     {
@@ -98,9 +98,8 @@ export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
     description: "পডকাস্ট ক্লিপ বা অডিও ফাইল",
     icon: "🎧",
     command: ({ editor, range }) => {
-      const url = window.prompt("অডিও ফাইলের URL দাও:");
       editor.chain().focus().deleteRange(range).run();
-      if (url) editor.chain().focus().insertContent({ type: "audioEmbed", attrs: { url, title: "" } }).run();
+      openEditorDialog("audio");
     },
   },
 
@@ -113,7 +112,32 @@ export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
     },
   },
 
-    {
+  {
+    title: "আগে–পরে ছবি",
+    description: "একই জায়গার দুটি ছবি পাশাপাশি",
+    icon: "◫",
+    command: ({ editor, range }) =>
+      editor.chain().focus().deleteRange(range).insertContent({ type: "beforeAfter", attrs: { before: "", after: "" } }).run(),
+  },
+  {
+    title: "এটাও পড়ুন কার্ড",
+    description: "অন্য প্রকাশিত লেখার কার্ড খুঁজে বসাও",
+    icon: "📰",
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      openRelatedPicker();
+    },
+  },
+  {
+    title: "তথ্যবাক্স (কলআউট)",
+    description: "\"সংক্ষেপে\" / \"জানা দরকার\" ধরনের বক্স",
+    icon: "ℹ",
+    command: ({ editor, range }) => {
+      editor.chain().focus().deleteRange(range).run();
+      (editor.chain().focus() as any).toggleCallout("info").run();
+    },
+  },
+  {
     title: "ফুটনোট / সাইটেশন",
     description: "তথ্যের উৎস উল্লেখ করো",
     icon: "†",

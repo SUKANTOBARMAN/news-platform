@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import CoverPicker from "@/components/common/CoverPicker";
 import { useCreatePodcast } from "@/hooks/useMultimedia";
 
 export default function CreatePodcastPage() {
@@ -7,6 +8,7 @@ export default function CreatePodcastPage() {
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [cover, setCover] = useState<File | null>(null);
 
   function generateSlug() {
     setSlug(title.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-"));
@@ -14,7 +16,7 @@ export default function CreatePodcastPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    createMutation.mutate({ title, slug, description: description || undefined });
+    createMutation.mutate({ title, slug, description: description || undefined, cover });
   }
 
   return (
@@ -38,6 +40,8 @@ export default function CreatePodcastPage() {
           বিবরণ (ঐচ্ছিক)
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
         </label>
+
+        <CoverPicker file={cover} onChange={setCover} label="পডকাস্টের কভার" />
 
         {createMutation.isError && <p className="form-error">তৈরি করা যায়নি — slug হয়তো আগে থেকেই আছে।</p>}
 

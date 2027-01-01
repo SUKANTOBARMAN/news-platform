@@ -53,9 +53,22 @@ class ArticleCreate(BaseModel):
     location: str | None = None
     custom_byline: str | None = None
     institution_id: int | None = None
+    desk_id: int | None = None
+    featured_image_id: int | None = None
+    featured_image_caption: str | None = None
+    featured_image_credit: str | None = None
+    division_id: int | None = None
+    district_id: int | None = None
+    upazila_id: int | None = None
+    columnist_id: int | None = None
+    is_good_news: bool = False
 
 
 class ArticleUpdate(BaseModel):
+    slug: str | None = None
+    featured_image_id: int | None = None
+    featured_image_caption: str | None = None
+    featured_image_credit: str | None = None
     headline: str | None = None
     sub_headline: str | None = None
     kicker: str | None = None
@@ -70,9 +83,23 @@ class ArticleUpdate(BaseModel):
     custom_byline: str | None = None
     primary_category_id: int | None = None
     rich_content: dict | None = None
+    # কনটেন্ট বদলানোর সময় ক্লায়েন্ট যে সংস্করণ দেখেছে — না মিললে ৪০৯ (না দিলে চেক হয় না)
+    expected_version: int | None = None
     assigned_editor_id: int | None = None
+    desk_id: int | None = None
     homepage_position: str | None = None
     institution_id: int | None = None
+    division_id: int | None = None
+    district_id: int | None = None
+    upazila_id: int | None = None
+    columnist_id: int | None = None
+    is_good_news: bool | None = None
+
+
+class TrailStep(BaseModel):
+    key: str
+    label: str
+    state: str  # done | current | todo
 
 
 class ArticleListOut(BaseModel):
@@ -92,12 +119,29 @@ class ArticleListOut(BaseModel):
     published_at: datetime | None = None
     assigned_editor_id: int | None = None
     homepage_position: str | None = None
+    division_id: int | None = None
+    district_id: int | None = None
+    upazila_id: int | None = None
+    columnist_id: int | None = None
+    is_good_news: bool = False
     featured_image_url: str | None = None
     featured_image_alt: str | None = None
     institution_id: int | None = None
     institution_name: str | None = None
     institution_slug: str | None = None
     scheduled_at: datetime | None = None
+    # ডেস্ক ও "বল কার কোর্টে"
+    desk_id: int | None = None
+    desk_name: str | None = None
+    holder_id: int | None = None
+    holder_name: str | None = None
+    holder_role: str | None = None
+    holder_since: datetime | None = None
+    overdue: bool = False
+    # চলমান A/B পরীক্ষা থাকলে: {id, variants:[{key,text}]} — ক্লায়েন্ট নিজে একটি বিকল্প বাছে
+    headline_test: dict | None = None
+    returned_note: str | None = None
+    trail: list[TrailStep] = []
 
 
 class ArticleOut(ArticleListOut):
@@ -108,11 +152,19 @@ class ArticleOut(ArticleListOut):
     blocks: list[ArticleBlockOut] = []
     authors: list[ArticleAuthorOut] = []
     rich_content: dict | None = None
+    rich_content_version: int = 0
+    word_count: int | None = None
+    reading_time_minutes: int | None = None
     featured_image_url: str | None = None
     featured_image_alt: str | None = None
     featured_image_caption: str | None = None
     featured_image_focal_x: float | None = None
     featured_image_focal_y: float | None = None
+    featured_image_credit: str | None = None
+    featured_image_id: int | None = None
+    featured_image_variants: dict[str, str] | None = None
+    featured_image_width: int | None = None
+    featured_image_height: int | None = None
     is_locked: bool = False
     locked_reason: str | None = None
     remaining_free: int | None = None
@@ -196,6 +248,29 @@ class EditorialCommentOut(BaseModel):
     id: int
     comment_key: str
     author_id: int
+    author_name: str | None = None
     body: str
     is_resolved: bool
     created_at: datetime
+
+class ArticleBlockUpdate(BaseModel):
+    block_type: str | None = None
+    content: dict | None = None
+    sort_order: int | None = None
+    is_visible: bool | None = None
+
+
+class StatusHistoryOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id: int
+    article_id: int
+    from_status: str | None = None
+    to_status: str
+    changed_by: int | None = None
+    changed_by_name: str | None = None
+    note: str | None = None
+    created_at: datetime
+
+
+class NoteIn(BaseModel):
+    note: str | None = None

@@ -22,5 +22,6 @@ export const ACCOUNT_LINKS: NavLink[] = [
   { to: "/institutional-access", label: "প্রাতিষ্ঠানিক অ্যাক্সেস" },
   { to: "/support", label: "সাপোর্ট" },
   { to: "/submit-tip", label: "গোপনীয় টিপ পাঠান" },
+  { to: "/security", label: "নিরাপত্তা ও সেশন" },
   { to: "/privacy", label: "গোপনীয়তা ও ডেটা" },
 ];

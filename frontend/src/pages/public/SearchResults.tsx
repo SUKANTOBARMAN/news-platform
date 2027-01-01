@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import "@/pages/public/misc.css"
 import ArticleCard from "@/components/common/ArticleCard";
+import EmptyState from "@/components/common/EmptyState";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import { useSearch } from "@/hooks/useSearch";
@@ -19,29 +20,29 @@ export default function SearchResultsPage() {
   }
 
   return (
-    <div>
+    <div className="search-page">
       <h2>সার্চ</h2>
 
       <form onSubmit={handleSubmit} className="search-form">
         <input
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="কী খুঁজছো?"
+          placeholder="কী খুঁজছেন?"
         />
         <button type="submit" className="btn-primary">
-          খুঁজো
+          খুঁজুন
         </button>
       </form>
 
       {initialQuery.trim().length > 0 && initialQuery.trim().length < 2 && (
-        <p className="admin-hint">সার্চ করতে অন্তত ২টা অক্ষর লেখো।</p>
+        <p className="search-result-count">সার্চ করতে অন্তত ২টি অক্ষর লিখুন।</p>
       )}
 
       {isLoading && <Loading />}
       {isError && <ErrorMessage />}
 
       {initialQuery && !isLoading && (
-        <p className="search-result-count">"{initialQuery}"-এর জন্য {results?.length ?? 0}টা ফলাফল</p>
+        <p className="search-result-count">“{initialQuery}” — {(results?.length ?? 0).toLocaleString("bn-BD")}টি ফলাফল</p>
       )}
 
       <div className="article-grid">
@@ -50,9 +51,7 @@ export default function SearchResultsPage() {
         ))}
       </div>
 
-      {initialQuery && results?.length === 0 && !isLoading && (
-        <p>কোনো ফলাফল পাওয়া যায়নি — অন্য শব্দ দিয়ে চেষ্টা করো।</p>
-      )}
+      {initialQuery && results?.length === 0 && !isLoading && <EmptyState title="কোনো ফলাফল পাওয়া যায়নি" hint="অন্য শব্দ দিয়ে চেষ্টা করুন।" />}
     </div>
   );
 }

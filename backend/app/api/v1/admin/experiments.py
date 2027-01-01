@@ -40,3 +40,20 @@ def update_flag(flag_id: int, payload: FeatureFlagUpdate, db: Session = Depends(
     db.commit()
     db.refresh(flag)
     return flag
+
+
+@router.get("/flags/{flag_id}", response_model=FeatureFlagOut)
+def get_flag(flag_id: int, db: Session = Depends(get_db)):
+    flag = db.scalar(select(FeatureFlag).where(FeatureFlag.id == flag_id))
+    if not flag:
+        raise HTTPException(status_code=404, detail="ফ্ল্যাগ পাওয়া যায়নি")
+    return flag
+
+
+@router.delete("/flags/{flag_id}", status_code=204)
+def delete_flag(flag_id: int, db: Session = Depends(get_db)):
+    flag = db.scalar(select(FeatureFlag).where(FeatureFlag.id == flag_id))
+    if not flag:
+        raise HTTPException(status_code=404, detail="ফ্ল্যাগ পাওয়া যায়নি")
+    db.delete(flag)
+    db.commit()

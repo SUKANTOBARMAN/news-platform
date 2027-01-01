@@ -7,7 +7,7 @@ Module 9 — Reader Engagement & Gamification (মূল অংশ)
 """
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, JSON, String, Text
+from sqlalchemy import ForeignKey, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -119,3 +119,17 @@ class UserPuzzleSession(Base, TimestampMixin):
     is_completed: Mapped[bool] = mapped_column(default=False)
     score: Mapped[int | None] = mapped_column(nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+class CommentReport(Base):
+    """পাঠকের কমেন্ট রিপোর্ট — একই ইউজার একই কমেন্ট একবারই রিপোর্ট করতে পারে।"""
+
+    __tablename__ = "comment_reports"
+    __table_args__ = (UniqueConstraint("comment_id", "user_id", name="uq_comment_report_user"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    comment_id: Mapped[int] = mapped_column(ForeignKey("comments.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    reason: Mapped[str] = mapped_column(String(30))  # abuse, spam, misinformation, other
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open, dismissed, actioned
+    created_at: Mapped[datetime] = mapped_column()

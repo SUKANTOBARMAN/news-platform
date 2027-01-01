@@ -26,6 +26,9 @@ class PlanOut(BaseModel):
     trial_days: int
     features: list[str]
     free_articles_per_month: int | None = None
+    is_active: bool = True
+    is_public: bool = True
+    sort_order: int = 0
 
 
 class SubscribeIn(BaseModel):
@@ -105,6 +108,7 @@ class InstitutionOut(BaseModel):
     organization_name: str
     plan_id: int
     seats_allowed: int
+    seats_used: int = 0  # ডোমেইন মেলে এমন সক্রিয় ইউজার (গণনা; সিট আটকানো হয় না)
     is_active: bool
     domains: list[InstitutionalDomainOut] = []
 
@@ -134,3 +138,32 @@ class IapVerifyIn(BaseModel):
     plan_id: int
     platform: str
     original_transaction_id: str
+
+
+class PlanUpdate(BaseModel):
+    name: str | None = None
+    slug: str | None = None
+    price: float | None = None
+    currency: str | None = None
+    billing_cycle: str | None = None
+    trial_days: int | None = None
+    features: list[str] | None = None
+    free_articles_per_month: int | None = None
+    is_active: bool | None = None
+    is_public: bool | None = None
+    sort_order: int | None = None
+
+
+class PaywallRuleUpdate(BaseModel):
+    title: str | None = None
+    condition_logic: dict | None = None
+    free_articles_override: int | None = None
+    priority: int | None = None
+    is_active: bool | None = None
+
+
+class InstitutionUpdateIn(BaseModel):
+    organization_name: str | None = None
+    plan_id: int | None = None
+    seats_allowed: int | None = None
+    is_active: bool | None = None

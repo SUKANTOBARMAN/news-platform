@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import HeadlineLab from "@/components/editor/HeadlineLab";
 import { useUpdateArticleMeta } from "@/hooks/useEditorialArticles";
 import { useDebouncedCallback } from "@/hooks/useDebounce";
 import type { Article } from "@/types";
@@ -45,6 +46,7 @@ export default function HeaderMetaFields({ article }: HeaderMetaFieldsProps) {
         className="headline-input"
         rows={2}
       />
+      <HeadlineLab articleId={article.id} headline={headline} onPromoted={setHeadline} published={article.status === "published"} />
       <textarea
         value={subHeadline}
         onChange={(e) => handleChange("sub_headline", e.target.value, setSubHeadline)}

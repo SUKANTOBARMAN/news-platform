@@ -10,6 +10,7 @@ import {
   listMyClassifiedAds,
   type ClassifiedAdCreatePayload,
 } from "@/api/classifieds";
+import { uploadClassifiedCover } from "@/api/uploads";
 
 export function useClassifiedCategories() {
   return useQuery({
@@ -46,7 +47,17 @@ export function useCreateClassifiedAd() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: (payload: ClassifiedAdCreatePayload) => createClassifiedAd(payload),
+    mutationFn: async ({ cover, ...payload }: ClassifiedAdCreatePayload & { cover?: File | null }) => {
+      const ad = await createClassifiedAd(payload);
+      if (cover) {
+        try {
+          return await uploadClassifiedCover(ad.id, cover);
+        } catch {
+          return ad;
+        }
+      }
+      return ad;
+    },
     onSuccess: (ad) => {
       queryClient.invalidateQueries({ queryKey: ["myClassifiedAds"] });
       queryClient.invalidateQueries({ queryKey: ["classifiedAds"] });

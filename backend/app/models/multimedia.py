@@ -9,10 +9,10 @@ from datetime import datetime
 from sqlalchemy import ForeignKey, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, SoftDeleteMixin
 
 
-class Podcast(Base, TimestampMixin):
+class Podcast(Base, TimestampMixin, SoftDeleteMixin):
     """পডকাস্ট শো/সিরিজ।"""
 
     __tablename__ = "podcasts"
@@ -23,6 +23,7 @@ class Podcast(Base, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     host_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     is_active: Mapped[bool] = mapped_column(default=True)
+    cover_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     episodes: Mapped[list["PodcastEpisode"]] = relationship(
         back_populates="podcast", cascade="all, delete-orphan"
@@ -40,6 +41,7 @@ class PodcastEpisode(Base, TimestampMixin):
     slug: Mapped[str] = mapped_column(String(500), unique=True, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     audio_asset_id: Mapped[int | None] = mapped_column(ForeignKey("media_assets.id"), nullable=True)
+    audio_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     episode_number: Mapped[int | None] = mapped_column(nullable=True)
     duration_seconds: Mapped[int | None] = mapped_column(nullable=True)
     published_at: Mapped[datetime | None] = mapped_column(nullable=True)

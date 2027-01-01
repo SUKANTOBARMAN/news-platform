@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 
+import AuthWatcher from "@/components/common/AuthWatcher";
 import AppLayout from "@/layouts/AppLayout";
 import AdminLayout from "@/layouts/AdminLayout";
 import HomePage from "@/pages/Home";
@@ -11,6 +12,8 @@ import { JournalistRoutes } from "@/routes/journalistRoutes";
 
 function App() {
   return (
+    <>
+    <AuthWatcher />
     <Routes>
       <Route path="/admin" element={<AdminLayout />}>
         {AdminRoutes()}
@@ -26,6 +29,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </>
   );
 }
 

@@ -10,7 +10,7 @@ Module 4 — Digital Asset Management & AI (মূল অংশ)
 S3/DigitalOcean Spaces-এ যাবে, তখন শুধু save_file() ফাংশনটা বদলাতে হবে,
 বাকি কোড অপরিবর্তিত থাকবে (abstraction এভাবেই রাখা হয়েছে)।
 """
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -33,5 +33,6 @@ class MediaAsset(Base, TimestampMixin):
     caption: Mapped[str | None] = mapped_column(String(500), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="ready")
     focal_x: Mapped[float] = mapped_column(default=50.0)  
-    focal_y: Mapped[float] = mapped_column(default=50.0)  
+    focal_y: Mapped[float] = mapped_column(default=50.0)
+    variants: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # {"400": "uploads/v/..webp", ...}  
     

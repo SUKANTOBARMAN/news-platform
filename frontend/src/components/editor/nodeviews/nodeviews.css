@@ -303,3 +303,8 @@
 .editor-theme-dark .cf-alt-input { background: #1e1e2e; border-color: #33334d; color: #e0e0e0; }
 .editor-theme-dark .cf-credit-input { color: #e0e0e0; }
 .editor-theme-dark .gal-nv-editor-actions button { background: #1e1e2e; border-color: #33334d; color: #ddd; }
+.img-nv-btn.is-on { background: #1f2a44; color: #fff; }
+.img-nv-size { font-size: .72rem; border-radius: 4px; border: 0; padding: 0 .2rem; height: 1.7rem; }
+.img-nv-resize { position:absolute; right:-6px; bottom:-6px; width:14px; height:14px; border-radius:3px; background:#4a7bd0; border:2px solid #fff; cursor:nwse-resize; opacity:0; transition:opacity .15s; z-index:3; }
+.img-nv:hover .img-nv-resize, .img-nv-selected .img-nv-resize { opacity:1; }
+.img-nv-media { position: relative; }

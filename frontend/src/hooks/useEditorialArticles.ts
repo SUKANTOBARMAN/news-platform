@@ -1,3 +1,4 @@
+import { isNetworkError, loadSnapshot, saveSnapshot } from "@/lib/offline";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { getSeoMetadata, upsertSeoMetadata } from "@/api/compliance";
@@ -16,8 +17,21 @@ import { listEditorialArticles } from "@/api/articles";
 export function useEditorialArticle(articleId: number) {
   return useQuery({
     queryKey: ["editorialArticle", articleId],
-    queryFn: () => getArticleEditorial(articleId),
+    queryFn: async () => {
+      try {
+        const a = await getArticleEditorial(articleId);
+        saveSnapshot("article", articleId, a);
+        return a;
+      } catch (e) {
+        // অফলাইনে এই ডিভাইসের শেষ কপি দিয়ে চালু রাখা
+        const snap = isNetworkError(e) ? loadSnapshot<Awaited<ReturnType<typeof getArticleEditorial>>>("article", articleId) : null;
+        if (snap) return snap;
+        throw e;
+      }
+    },
     enabled: !!articleId,
+    networkMode: "always",
+    retry: (n, e) => !isNetworkError(e) && n < 2,
   });
 }
 

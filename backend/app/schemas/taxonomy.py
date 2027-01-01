@@ -87,3 +87,13 @@ class TopicOut(BaseModel):
     description: str | None = None
     is_trending: bool
     is_active: bool
+
+
+class TagUpdate(BaseModel):
+    name: str | None = None
+    slug: str | None = None
+    locale: str | None = None
+
+
+class CategoryReorderIn(BaseModel):
+    category_ids: list[int]  # নতুন ক্রম অনুযায়ী (একই প্যারেন্টের ভাই-বোন)

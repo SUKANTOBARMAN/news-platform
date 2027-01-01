@@ -1,0 +1,58 @@
+/* কমন স্টেট: লোডিং স্কেলিটন, ত্রুটি, খালি অবস্থা, টোস্ট, কনফার্ম ডায়ালগ, ৪০৪ — পাবলিক ও প্যানেল দুই জায়গাতেই */
+
+/* লোডিং স্কেলিটন */
+.skeleton { background: #fff; border: 1px solid #d9d5c9; padding: 1.1rem; margin: 1rem 0; }
+.skeleton-line { height: 14px; margin: 0.65rem 0; background: linear-gradient(90deg, #ebe7da 25%, #f5f2e9 50%, #ebe7da 75%); background-size: 200% 100%; animation: skel 1.3s linear infinite; }
+.skeleton-line.is-title { height: 20px; width: 55%; }
+.skeleton-line.w-90 { width: 90%; } .skeleton-line.w-70 { width: 70%; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .skeleton-line { animation: none; } }
+
+/* ত্রুটি */
+.state-error { text-align: left !important; background: #fff; border: 1px solid #d9d5c9; border-left: 4px solid #a4161a; padding: 1rem 1.2rem !important; margin: 1rem 0; color: #111 !important; }
+.state-error strong { display: block; font-family: 'Noto Serif Bengali', serif; font-size: 1.05rem; margin-bottom: 0.2rem; }
+.state-error p { margin: 0 0 0.7rem; color: #555; font-size: 0.92rem; }
+.state-error p:last-child { margin-bottom: 0; }
+
+/* খালি অবস্থা */
+.empty-state { text-align: center; background: #fff; border: 1px solid #d9d5c9; padding: 2.2rem 1.2rem; margin: 1rem 0; }
+.empty-state-icon { font-size: 2.2rem; color: #bdb8a8; line-height: 1; margin-bottom: 0.4rem; }
+.empty-state h3 { margin: 0 0 0.25rem; font-family: 'Noto Serif Bengali', serif; font-size: 1.1rem; }
+.empty-state p { margin: 0 0 1rem; color: #666; font-size: 0.92rem; }
+.empty-state p:last-child { margin-bottom: 0; }
+
+/* বোতাম (পাবলিক ও প্যানেল দুই জায়গার জন্য) */
+.state-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.1rem; font: inherit; font-weight: 600; font-size: 0.95rem; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; text-decoration: none; }
+.state-btn.is-ghost { background: #fff; color: #111; border-color: #bdb8a8; font-weight: 500; }
+.state-btn.is-danger { background: #a4161a; border-color: #a4161a; }
+
+/* কনফার্ম ডায়ালগ */
+.dialog-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(17, 17, 17, 0.55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.dialog-box { width: 100%; max-width: 420px; background: #fff; border: 1px solid #111; border-top: 4px solid #a4161a; padding: 1.3rem; font-family: 'Hind Siliguri', sans-serif; color: #111; }
+.dialog-box h3 { margin: 0 0 0.4rem; font-family: 'Noto Serif Bengali', serif; font-size: 1.15rem; }
+.dialog-box p { margin: 0 0 1.1rem; color: #555; font-size: 0.95rem; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+@media (max-width: 699px) {
+  .dialog-backdrop { align-items: flex-end; padding: 0; }
+  .dialog-box { max-width: none; border-left: 0; border-right: 0; border-bottom: 0; padding-bottom: calc(1.3rem + env(safe-area-inset-bottom)); }
+  .dialog-actions { flex-direction: column-reverse; }
+  .dialog-actions .state-btn { width: 100%; }
+}
+
+/* টোস্ট */
+.toast-stack { position: fixed; z-index: 1300; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; width: min(360px, calc(100vw - 2rem)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 0.6rem; background: #fff; border: 1px solid #d9d5c9; border-left: 4px solid #1e6e49; padding: 0.75rem 0.9rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; color: #111; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08); }
+.toast.is-error { border-left-color: #a4161a; }
+.toast-text { flex: 1; overflow-wrap: anywhere; }
+.toast-close { border: 0; background: transparent; font-size: 1.2rem; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer; color: #777; }
+@media (max-width: 699px) {
+  /* নিচের ট্যাব বারের ওপরে দেখাবে */
+  .toast-stack { left: 0.75rem; right: 0.75rem; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); }
+}
+
+/* ৪০৪ */
+.not-found { text-align: center; padding: 3rem 1rem; max-width: 520px; margin: 0 auto; }
+.not-found-code { font-family: 'Noto Serif Bengali', serif; font-weight: 700; font-size: clamp(3.5rem, 18vw, 6rem); line-height: 1.1; color: #a4161a; }
+.not-found h2 { font-family: 'Noto Serif Bengali', serif; margin: 0.3rem 0; border: 0 !important; padding: 0 !important; font-size: 1.5rem !important; }
+.not-found p { color: #666; margin: 0 0 1.2rem; }

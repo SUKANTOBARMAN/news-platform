@@ -1,3 +1,4 @@
+import EmptyState from "@/components/common/EmptyState";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import { useFactChecks } from "@/hooks/useIntegrity";
@@ -27,7 +28,7 @@ export default function FactChecksListPage() {
           </div>
         ))}
       </div>
-      {factChecks?.length === 0 && <p>এখনো কোনো ফ্যাক্ট-চেক প্রকাশিত হয়নি।</p>}
+      {factChecks?.length === 0 && <EmptyState title="এখনো কোনো ফ্যাক্ট-চেক নেই" hint="যাচাই শেষ হলে এখানে প্রকাশিত হবে।" />}
     </div>
   );
 }

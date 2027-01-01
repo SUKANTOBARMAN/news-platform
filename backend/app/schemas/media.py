@@ -20,6 +20,7 @@ class MediaAssetOut(BaseModel):
     created_at: datetime
     focal_x: float
     focal_y: float
+    variants: dict[str, str] | None = None
 
 
 class MediaAssetUpdate(BaseModel):

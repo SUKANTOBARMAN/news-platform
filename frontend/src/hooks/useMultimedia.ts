@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
+import { uploadEpisodeAudio, uploadPodcastCover } from "@/api/uploads";
 import {
   addEpisode,
   createLiveEvent,
@@ -40,8 +41,17 @@ export function useEpisodes(podcastSlug: string) {
 export function useCreatePodcast() {
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: ({ title, slug, description }: { title: string; slug: string; description?: string }) =>
-      createPodcast(title, slug, description),
+    mutationFn: async ({ title, slug, description, cover }: { title: string; slug: string; description?: string; cover?: File | null }) => {
+      const podcast = await createPodcast(title, slug, description);
+      if (cover) {
+        try {
+          return await uploadPodcastCover(podcast.id, cover);
+        } catch {
+          return podcast;
+        }
+      }
+      return podcast;
+    },
     onSuccess: (podcast) => {
       navigate(`/podcasts/${podcast.slug}/manage`);
     },
@@ -154,5 +164,20 @@ export function useRequestAudio(articleId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["articleAudio"] });
     },
+  });
+}
+export function useUploadEpisodeAudio(podcastSlug: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ episodeId, file }: { episodeId: number; file: File }) => uploadEpisodeAudio(episodeId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["episodes", podcastSlug] }),
+  });
+}
+
+export function useUploadPodcastCover(podcastSlug: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ podcastId, file }: { podcastId: number; file: File }) => uploadPodcastCover(podcastId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["podcast", podcastSlug] }),
   });
 }

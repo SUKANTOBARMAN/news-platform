@@ -10,7 +10,7 @@ from datetime import datetime
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, SoftDeleteMixin
 
 
 class Notification(Base):
@@ -29,7 +29,7 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column()
 
 
-class Poll(Base, TimestampMixin):
+class Poll(Base, TimestampMixin, SoftDeleteMixin):
     """পাঠক পোল -- এমবেডেড বা স্ট্যান্ডঅ্যালোন।"""
 
     __tablename__ = "polls"

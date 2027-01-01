@@ -14,9 +14,13 @@ from app.api.v1.public import marketing
 from app.api.v1.public import engagement
 from app.api.v1.public import compliance
 from app.api.v1.public import institutions
+from app.api.v1.public import seo
+from app.api.v1.public import headline_tests
+from app.api.v1.public import geo, galleries, home
 
 api_router = APIRouter()
 
+api_router.include_router(seo.router, tags=["Public - SEO"])
 api_router.include_router(articles.router, prefix="/articles", tags=["Public - Articles"])
 api_router.include_router(taxonomy.router, prefix="/taxonomy", tags=["Public - Taxonomy"])
 api_router.include_router(search.router, prefix="/search", tags=["Public - Search"])
@@ -30,3 +34,7 @@ api_router.include_router(marketing.router, prefix="/marketing", tags=["Public -
 api_router.include_router(engagement.router, prefix="/engagement", tags=["Public - Engagement"])
 api_router.include_router(compliance.router, prefix="/compliance", tags=["Public - Compliance"])
 api_router.include_router(institutions.router, tags=["Public - Institutions"])
+api_router.include_router(headline_tests.router, prefix="/headline-tests", tags=["Public - Headline tests"])
+api_router.include_router(geo.router, prefix="/geo", tags=["Public - Geo"])
+api_router.include_router(galleries.router, prefix="/galleries", tags=["Public - Galleries"])
+api_router.include_router(home.router, prefix="/home", tags=["Public - Home"])

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "@/pages/public/misc.css"
+import CoverPicker from "@/components/common/CoverPicker";
 import { useClassifiedCategories, useCreateClassifiedAd } from "@/hooks/useClassifieds";
 
 export default function CreateClassifiedAdPage() {
@@ -14,6 +15,8 @@ export default function CreateClassifiedAdPage() {
     location: "",
     phone: "",
   });
+
+  const [cover, setCover] = useState<File | null>(null);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -31,6 +34,7 @@ export default function CreateClassifiedAdPage() {
       price: formData.price ? Number(formData.price) : undefined,
       location: formData.location || undefined,
       contact_info: { phone: formData.phone },
+      cover,
     });
   }
 
@@ -75,6 +79,8 @@ export default function CreateClassifiedAdPage() {
           ফোন নাম্বার
           <input name="phone" value={formData.phone} onChange={handleChange} required />
         </label>
+
+        <CoverPicker file={cover} onChange={setCover} label="ছবি (ঐচ্ছিক)" />
 
         {createMutation.isError && <p className="form-error">পোস্ট করা যায়নি।</p>}
 

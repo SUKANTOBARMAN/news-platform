@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { listMyNotifications, markNotificationAsRead } from "@/api/marketing";
+import { listMyNotifications, markAllNotificationsRead, markNotificationAsRead } from "@/api/marketing";
 
 /**
  * প্রতি ৩০ সেকেন্ডে রিফ্রেশ হয় (refetchInterval) -- ছোট, হালকা polling
@@ -25,5 +25,13 @@ export function useMarkAsRead() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
+  });
+}
+
+export function useMarkAllAsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: markAllNotificationsRead,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }

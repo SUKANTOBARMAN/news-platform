@@ -1,3 +1,4 @@
+import HeadlineLink from "@/components/common/HeadlineLink";
 import { Link } from "react-router-dom";
 
 import { timeAgo } from "@/lib/utils";
@@ -19,7 +20,7 @@ export function StoryCard({ article, large = false }: { article: ArticleListItem
         <InstitutionBadge name={article.institution_name} slug={article.institution_slug} />
         {article.kicker && <p className="kicker">{article.kicker}</p>}
         <h3 className="hp-card-headline">
-          <Link to={`/articles/${article.slug}`}>{article.headline}</Link>
+          <HeadlineLink article={article} />
         </h3>
         {large && article.sub_headline && <p className="hp-card-sub">{article.sub_headline}</p>}
         {article.published_at && <span className="hp-card-time">{timeAgo(article.published_at)}</span>}
@@ -40,10 +41,25 @@ export function StoryRow({ article }: { article: ArticleListItem }) {
       </Link>
       <div>
         <h4 className="hp-row-headline">
-          <Link to={`/articles/${article.slug}`}>{article.headline}</Link>
+          <HeadlineLink article={article} />
         </h4>
         {article.published_at && <span className="hp-card-time">{timeAgo(article.published_at)}</span>}
       </div>
+    </article>
+  );
+}
+
+/** বাম কলামের টেক্সট-ভিত্তিক সাবলিড: kicker + হেডলাইন + ছোট ভূমিকা */
+export function StoryText({ article }: { article: ArticleListItem }) {
+  return (
+    <article className="np-text-story">
+      {article.kicker && <p className="np-kicker">{article.kicker}</p>}
+      <h3 className="np-text-headline">
+        <HeadlineLink article={article} />
+      </h3>
+      {(article.sub_headline || article.excerpt) && (
+        <p className="np-text-dek">{article.sub_headline ?? article.excerpt}</p>
+      )}
     </article>
   );
 }

@@ -1,5 +1,6 @@
 import { Route } from "react-router-dom";
 
+import NotificationsPage from "@/pages/user/Notifications";
 import ArticleDetailPage from "@/pages/public/ArticleDetail";
 import CategoryPage from "@/pages/public/CategoryPage";
 import ClassifiedDetailPage from "@/pages/public/ClassifiedDetail";
@@ -13,6 +14,7 @@ import LoginPage from "@/pages/public/Login";
 import PodcastDetailPage from "@/pages/public/PodcastDetail";
 import PodcastsListPage from "@/pages/public/PodcastsList";
 import RegisterPage from "@/pages/public/Register";
+import ArticlePrintPage from "@/pages/editorial/ArticlePrint";
 import CreateLiveEventPage from "@/pages/editorial/CreateLiveEvent";
 import CreatePodcastPage from "@/pages/editorial/CreatePodcast";
 import LiveEventControlPage from "@/pages/editorial/LiveEventControl";
@@ -43,6 +45,10 @@ import TipStatusPage from "@/pages/public/TipStatus";
 import ReviewQueuePage from "@/pages/editorial/ReviewQueue";
 import CampusPage from "@/pages/public/CampusPage";
 import InstitutionDetailPage from "@/pages/public/InstitutionDetail";
+import ForgotPasswordPage from "@/pages/public/ForgotPassword";
+import ResetPasswordPage from "@/pages/public/ResetPassword";
+import VerifyEmailPage from "@/pages/public/VerifyEmail";
+import SecurityPage from "@/pages/user/Security";
 
 
 export function AppRoutes() {
@@ -50,12 +56,17 @@ export function AppRoutes() {
     <>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/security" element={<SecurityPage />} />
       <Route path="/articles/:slug" element={<ArticleDetailPage />} />
       <Route path="/category/:slug" element={<CategoryPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/subscribe" element={<SubscriptionPlansPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/bookmarks" element={<BookmarksPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/support" element={<SupportTicketsPage />} />
       <Route path="/support/:id" element={<TicketDetailPage />} />
       <Route path="/events" element={<EventsListPage />} />
@@ -77,6 +88,7 @@ export function AppRoutes() {
       <Route path="/fact-checks" element={<FactChecksListPage />} />
       <Route path="/page/:slug" element={<CmsPageView />} />
       <Route path="/editorial/review-queue" element={<ReviewQueuePage />} />
+      <Route path="/editorial/articles/:articleId/print" element={<ArticlePrintPage />} />
       <Route path="/editorial/articles/:articleId/poll" element={<CreatePollPage />} />
       <Route path="/following" element={<FollowingPage />} />
       <Route path="/search" element={<SearchResultsPage />} />

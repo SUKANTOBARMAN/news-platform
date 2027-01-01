@@ -14,9 +14,10 @@ export default function ClassifiedDetailPage() {
 
   return (
     <div className="classified-detail">
+      {ad.cover_image_url && <img className="cover-img" src={ad.cover_image_url} alt="" />}
       <h1>{ad.title}</h1>
       {ad.price !== null && <p className="classified-price-large">{formatPrice(ad.price)}</p>}
-      {ad.location && <p>📍 {ad.location}</p>}
+      {ad.location && <p className="classified-location">{ad.location}</p>}
       <p className="classified-description">{ad.description}</p>
       <div className="classified-meta">
         <span>{formatDate(ad.created_at)}-এ পোস্ট করা হয়েছে</span>

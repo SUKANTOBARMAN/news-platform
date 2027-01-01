@@ -33,6 +33,26 @@ def list_my_notifications(
     return list(db.scalars(stmt))
 
 
+@router.post("/read-all")
+def mark_all_as_read(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """নিজের সব অপঠিত নোটিফিকেশন একসাথে পড়া চিহ্নিত করে।"""
+    unread = list(
+        db.scalars(
+            select(Notification).where(
+                Notification.user_id == current_user.id, Notification.read_at.is_(None)
+            )
+        )
+    )
+    now = _utcnow()
+    for n in unread:
+        n.read_at = now
+    db.commit()
+    return {"updated": len(unread)}
+
+
 @router.post("/{notification_id}/read", response_model=NotificationOut)
 def mark_as_read(
     notification_id: int,

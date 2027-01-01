@@ -49,8 +49,11 @@ def test_paywalled_article_requires_login(client):
     ).json()["id"]
     _create_paywalled_article(client, "pw-article-1", editor_headers, category_id)
 
+    # নিউজপেপার-স্টাইল সফট পেওয়াল: সার্চ ইঞ্জিনের জন্য ২০০ + কাটা কনটেন্ট, is_locked=True
     resp = client.get("/api/v1/public/articles/pw-article-1")
-    assert resp.status_code == 402
+    assert resp.status_code == 200
+    assert resp.json()["is_locked"] is True
+    assert resp.json()["locked_reason"] == "login_required"
 
 
 def test_paywall_meter_blocks_after_limit(client):
@@ -70,7 +73,8 @@ def test_paywall_meter_blocks_after_limit(client):
         assert resp.status_code == 200
 
     blocked_resp = client.get("/api/v1/public/articles/meter-article-3", headers=reader_headers)
-    assert blocked_resp.status_code == 402
+    assert blocked_resp.status_code == 200
+    assert blocked_resp.json()["is_locked"] is True
 
 
 def test_unlimited_entitlement_bypasses_meter(client):

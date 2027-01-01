@@ -5,6 +5,8 @@ import { useCurrentUser } from "@/hooks/useAuth";
 
 interface EditorialLockBannerProps {
   articleId: number;
+  /** অন্য কেউ লক ধরে থাকলে তার নাম (না থাকলে null) — এডিটর শুধু-পড়া মোডে যায় */
+  onLockedByOther?: (name: string | null) => void;
 }
 
 /**
@@ -13,7 +15,7 @@ interface EditorialLockBannerProps {
  * lock ধরে রাখলে "Editing by X" ব্যানার দেখায় এবং কোনো এডিট ব্লক করে না
  * (backend নিজেই conflict হলে 409 রিটার্ন করে) -- এটা শুধু informational।
  */
-export default function EditorialLockBanner({ articleId }: EditorialLockBannerProps) {
+export default function EditorialLockBanner({ articleId, onLockedByOther }: EditorialLockBannerProps) {
   const { data: currentUser } = useCurrentUser();
   const [lockStatus, setLockStatus] = useState<LockStatus | null>(null);
 
@@ -40,12 +42,19 @@ export default function EditorialLockBanner({ articleId }: EditorialLockBannerPr
     };
   }, [articleId]);
 
+  const otherName =
+    lockStatus?.locked && lockStatus.locked_by_user_id !== currentUser?.id ? lockStatus.locked_by_name ?? "অন্য একজন" : null;
+  useEffect(() => {
+    onLockedByOther?.(otherName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otherName]);
+
   if (!lockStatus?.locked) return null;
   if (lockStatus.locked_by_user_id === currentUser?.id) return null; // নিজেই লক করলে দেখানোর দরকার নেই
 
   return (
     <div className="editorial-lock-banner">
-      🔒 এই আর্টিকেলটি এখন <strong>{lockStatus.locked_by_name}</strong> এডিট করছেন। সংঘর্ষ এড়াতে অপেক্ষা করো।
+      🔒 এই আর্টিকেলটি এখন <strong>{lockStatus.locked_by_name}</strong> এডিট করছেন। সংঘর্ষ এড়াতে এডিটর এখন শুধু-পড়া মোডে আছে।
     </div>
   );
 }

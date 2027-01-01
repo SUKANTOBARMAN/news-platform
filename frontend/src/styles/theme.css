@@ -1,0 +1,75 @@
+/* ── থিম টগল + সার্চ ওভারলে + ডার্ক মোড ── */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; background: transparent; border: 1px solid var(--color-border, #d9d5c9);
+  color: inherit; cursor: pointer; flex: none;
+}
+.theme-toggle:hover { border-color: #a4161a; color: #a4161a; }
+.admin-topbar .theme-toggle { border-color: #444; color: #fff; margin-right: 6px; }
+.admin-sidebar .theme-toggle.in-sidebar { border-color: transparent; }
+.hd-main-right { align-items: center; gap: 8px; }
+
+.so-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.55); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 12px 12px; }
+.so-box { width: min(640px, 100%); background: #fbfaf6; color: #111; border: 1px solid #111; max-height: 80vh; display: flex; flex-direction: column; }
+.so-form { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 2px solid #111; }
+.so-form input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 1.1rem; color: inherit; outline: none; min-width: 0; }
+.so-close { background: none; border: 0; cursor: pointer; color: inherit; display: inline-flex; }
+.so-results { overflow-y: auto; padding: 6px 0; }
+.so-hint { padding: 14px; color: #666; margin: 0; font-size: .92rem; }
+.so-item { display: block; padding: 10px 14px; border-bottom: 1px solid #e4e0d4; color: inherit; text-decoration: none; }
+.so-item:hover { background: #f3f0e7; }
+.so-item b { font-family: "Noto Serif Bengali", serif; font-weight: 600; display: block; line-height: 1.4; }
+.so-kicker { color: #a4161a; font-size: .78rem; font-weight: 700; }
+.so-all { width: 100%; padding: 12px; background: none; border: 0; color: #a4161a; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.so-foot { padding: 8px 14px; border-top: 1px solid #d9d5c9; font-size: .78rem; color: #666; }
+.so-foot kbd { border: 1px solid #bdb8a8; padding: 0 5px; font: inherit; background: #fff; }
+
+/* ── ডার্ক মোড (ডিজাইন: bg #16171a, text #e6e6e6, border #33353a) ── */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #16171a; color: #e6e6e6; }
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .admin-shell {
+  --np-paper: #16171a; --np-ink: #e6e6e6; --np-ink-soft: #c8c8c8; --np-muted: #9a9a9a;
+  --np-rule: #33353a; --np-rule-soft: #2a2c31; --np-placeholder: #26282d;
+  --np-red: #ef6a6e; --np-red-hover: #ff8a8e;
+  --color-accent: #ef6a6e; --color-accent-soft: #3a2224;
+  --color-ink: #e6e6e6; --color-ink-soft: #c8c8c8;
+  --color-surface: #1e2024; --color-surface-sunken: #1a1b1e; --color-surface-page: #16171a;
+  --color-border: #33353a; --color-border-strong: #4a4d54;
+  background: #16171a; color: #e6e6e6;
+}
+html[data-theme="dark"] .app-shell input,
+html[data-theme="dark"] .app-shell select,
+html[data-theme="dark"] .app-shell textarea,
+html[data-theme="dark"] .admin-shell input,
+html[data-theme="dark"] .admin-shell select,
+html[data-theme="dark"] .admin-shell textarea { background: #1e2024; color: #e6e6e6; border-color: #33353a; }
+html[data-theme="dark"] .app-shell a:not(.btn-primary),
+html[data-theme="dark"] .admin-shell main a:not(.btn-primary) { color: inherit; }
+html[data-theme="dark"] .admin-shell table,
+html[data-theme="dark"] .admin-shell th,
+html[data-theme="dark"] .admin-shell td,
+html[data-theme="dark"] .data-box,
+html[data-theme="dark"] .form-card { background: #1e2024; color: #e6e6e6; border-color: #33353a; }
+html[data-theme="dark"] .admin-shell th { background: #1a1b1e; }
+html[data-theme="dark"] .hd-root,
+html[data-theme="dark"] .hd-main,
+html[data-theme="dark"] .hd-topbar { background: #16171a; color: #e6e6e6; border-color: #33353a; }
+html[data-theme="dark"] .so-box { background: #1e2024; color: #e6e6e6; border-color: #4a4d54; }
+html[data-theme="dark"] .so-form { border-bottom-color: #4a4d54; }
+html[data-theme="dark"] .so-item { border-bottom-color: #2a2c31; }
+html[data-theme="dark"] .so-item:hover { background: #26282d; }
+html[data-theme="dark"] .so-foot { border-top-color: #33353a; }
+html[data-theme="dark"] .so-foot kbd { background: #16171a; border-color: #4a4d54; }
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .app-shell .btn-primary,
+html[data-theme="dark"] .admin-shell .btn-primary { background: #a4161a; color: #fff; border-color: #a4161a; }
+html[data-theme="dark"] .data-chip,
+html[data-theme="dark"] .data-search,
+html[data-theme="dark"] .icon-btn { background: #1e2024; color: #e6e6e6; border-color: #33353a; }
+html[data-theme="dark"] .data-chip.is-on, html[data-theme="dark"] .data-chip.is-active { background: #e6e6e6; color: #111; }
+html[data-theme="dark"] .code-pill, html[data-theme="dark"] .feat-chip { background: #26282d; color: #e6e6e6; border-color: #33353a; }
+html[data-theme="dark"] img { opacity: .92; }
+html[data-theme="dark"] .consent-banner { background: #0c0c0e !important; color: #e6e6e6 !important; border-top: 1px solid #33353a; }
+html[data-theme="dark"] .consent-banner * { color: inherit; }
+html[data-theme="dark"] .bm-thumb { background: #26282d !important; }

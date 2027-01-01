@@ -3,7 +3,9 @@ import FeaturedImageSelector from "@/components/editor/FeaturedImageSelector";
 import PublishSchedulePanel from "@/components/editor/PublishSchedulePanel";
 import SeoScoreIndicator from "@/components/editor/SeoScoreIndicator";
 import SocialPreviewCards from "@/components/editor/SocialPreviewCards";
-import { useSeoMetadata, useUpsertSeoMetadata } from "@/hooks/useEditorialArticles";
+import { apiClient } from "@/api/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEditorialArticle, useSeoMetadata, useUpsertSeoMetadata } from "@/hooks/useEditorialArticles";
 import { useMyMedia } from "@/hooks/useMedia";
 import { getMediaUrl } from "@/lib/utils";
 import type { MediaAsset } from "@/types";
@@ -24,6 +26,13 @@ export default function PublishingSidebar({
   const { data: seo } = useSeoMetadata(articleId);
   const { data: myMedia } = useMyMedia();
   const upsertMutation = useUpsertSeoMetadata(articleId);
+  const { data: article } = useEditorialArticle(articleId);
+  const queryClient = useQueryClient();
+
+  async function saveImageMeta(patch: { featured_image_caption?: string | null; featured_image_credit?: string | null }) {
+    await apiClient.patch(`/editorial/articles/${articleId}`, patch);
+    queryClient.invalidateQueries({ queryKey: ["editorialArticle", articleId] });
+  }
 
   const metaTitle = seo?.meta_title ?? "";
   const metaDescription = seo?.meta_description ?? "";
@@ -40,7 +49,10 @@ export default function PublishingSidebar({
   }
 
   function handleFeaturedImageSelect(asset: MediaAsset | null) {
-    upsertMutation.mutate({ featured_image_asset_id: asset?.id ?? undefined } as any);
+    // null পাঠালে ছবি সরে যায় (আগে undefined যেত, তাই সরানো যেত না)
+    upsertMutation.mutate({ featured_image_asset_id: asset?.id ?? null } as any, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: ["editorialArticle", articleId] }),
+    });
   }
 
   return (
@@ -48,6 +60,20 @@ export default function PublishingSidebar({
       <PublishSchedulePanel articleId={articleId} status={articleStatus} onStatusChange={onStatusChange} />
 
       <FeaturedImageSelector selectedAssetId={featuredImageAssetId} onSelect={handleFeaturedImageSelect} />
+
+      {featuredImageAssetId && (
+        <div className="seo-fields-panel">
+          <p className="sidebar-panel-label">ছবির ক্যাপশন ও ক্রেডিট</p>
+          <label className="workflow-field">
+            ক্যাপশন (খালি রাখলে ছবির নিজের ক্যাপশন)
+            <input key={`cap-${article?.id}`} defaultValue={article?.featured_image_caption ?? ""} onBlur={(e) => saveImageMeta({ featured_image_caption: e.target.value || null })} />
+          </label>
+          <label className="workflow-field">
+            ক্রেডিট (ফটোগ্রাফার/সূত্র)
+            <input key={`cr-${article?.id}`} defaultValue={article?.featured_image_credit ?? ""} onBlur={(e) => saveImageMeta({ featured_image_credit: e.target.value || null })} />
+          </label>
+        </div>
+      )}
 
       <div className="seo-fields-panel">
         <p className="sidebar-panel-label">SEO</p>

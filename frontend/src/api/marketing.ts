@@ -50,3 +50,8 @@ export async function createPoll(payload: PollCreatePayload): Promise<Poll> {
   const { data } = await apiClient.post<Poll>("/admin/marketing/polls", payload);
   return data;
 }
+
+export async function markAllNotificationsRead(): Promise<{ updated: number }> {
+  const { data } = await apiClient.post<{ updated: number }>("/user/notifications/read-all");
+  return data;
+}

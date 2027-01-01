@@ -1,15 +1,11 @@
-import { Outlet } from "react-router-dom";
-
-import JournalistSidebar from "@/layouts/JournalistSidebar";
-import "@/layouts/admin.css"; // একই sidebar visual style পুনর্ব্যবহার করা হচ্ছে
+import AdminShell from "@/layouts/AdminShell";
+import { JOURNALIST_NAV_GROUPS } from "@/layouts/journalistNavGroups";
+import { useCurrentUser } from "@/hooks/useAuth";
+import "@/layouts/admin.css"; // অ্যাডমিনের সাথে একই শেল ও স্টাইল
 
 export default function JournalistLayout() {
-  return (
-    <div className="admin-shell">
-      <JournalistSidebar />
-      <main className="admin-content">
-        <Outlet />
-      </main>
-    </div>
-  );
+  const { data: user } = useCurrentUser();
+  // journalist হলে "রিভিউ" গ্রুপ (অন্যের লেখা রিভিউ) দেখানো হয় না
+  const groups = user?.is_journalist ? JOURNALIST_NAV_GROUPS.filter((g) => g.id !== "review") : JOURNALIST_NAV_GROUPS;
+  return <AdminShell brand="নিউজরুম" homeTo="/editorial" groups={groups} newTo="/editorial/articles/new" newLabel="লিখুন" />;
 }

@@ -17,6 +17,10 @@ export default defineConfig({
         target: "http://backend:8000",
         changeOrigin: true,
       },
+      "^/(sitemap.*\\.xml|news-sitemap\\.xml|rss\\.xml|rss/.+\\.xml|robots\\.txt|share/.+|uploads/.+)$": {
+        target: "http://backend:8000",
+        changeOrigin: true,
+      },
     },
   },
 });

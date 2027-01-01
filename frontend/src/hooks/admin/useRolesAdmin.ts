@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { createRole, listPermissions, listRoles } from "@/api/users";
+import { createRole, listPermissions, listRoles, setRolePermissions } from "@/api/users";
 
 export function useRolesAdmin() {
   return useQuery({
@@ -20,6 +20,17 @@ export function useCreateRole() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => createRole(name),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "roles"] });
+    },
+  });
+}
+
+export function useSetRolePermissions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ roleId, permissionIds }: { roleId: number; permissionIds: number[] }) =>
+      setRolePermissions(roleId, permissionIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "roles"] });
     },

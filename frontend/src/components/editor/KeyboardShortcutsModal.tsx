@@ -10,7 +10,7 @@ const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "Ctrl+Shift+8", action: "বুলেট লিস্ট" },
   { keys: "Ctrl+Shift+B", action: "Blockquote" },
   { keys: "Ctrl+Z / Ctrl+Y", action: "Undo / Redo" },
-  { keys: "Ctrl+K", action: "লিংক (টুলবার বাটন দিয়ে)" },
+  { keys: "Ctrl+K", action: "লিংক যোগ/সম্পাদনা" },
   { keys: "/", action: "স্ল্যাশ কমান্ড মেনু" },
 ];
 

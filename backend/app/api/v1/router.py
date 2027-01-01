@@ -14,6 +14,7 @@ from app.api.v1 import health
 from app.api.v1.admin.router import api_router as admin_router
 from app.api.v1.auth.router import api_router as auth_router
 from app.api.v1.editorial.router import api_router as editorial_router
+from app.api.v1.editorial.collab import internal_router as collab_internal_router
 from app.api.v1.public.router import api_router as public_router
 from app.api.v1.user.router import api_router as user_router
 
@@ -25,3 +26,4 @@ api_router.include_router(auth_router, prefix="/auth", tags=["Auth"])
 api_router.include_router(user_router, prefix="/user", tags=["User"])
 api_router.include_router(editorial_router, prefix="/editorial", tags=["Editorial"])
 api_router.include_router(admin_router, prefix="/admin", tags=["Admin"])
+api_router.include_router(collab_internal_router, prefix="/internal/collab", tags=["Internal - Collab"], include_in_schema=False)

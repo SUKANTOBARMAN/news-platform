@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "@/pages/public/misc.css"
+import EmptyState from "@/components/common/EmptyState";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import { useClassifiedAds, useClassifiedCategories } from "@/hooks/useClassifieds";
@@ -44,15 +45,16 @@ export default function ClassifiedsListPage() {
       <div className="classifieds-grid">
         {ads?.map((ad) => (
           <Link key={ad.id} to={`/classifieds/${ad.id}`} className="classified-card">
+            {ad.cover_image_url && <img className="cover-img" src={ad.cover_image_url} alt="" loading="lazy" />}
             <h3>{ad.title}</h3>
             {ad.price !== null && <p className="classified-price">{formatPrice(ad.price)}</p>}
-            {ad.location && <p className="classified-location">📍 {ad.location}</p>}
+            {ad.location && <p className="classified-location">{ad.location}</p>}
             <p className="classified-date">{formatDate(ad.created_at)}</p>
           </Link>
         ))}
       </div>
 
-      {ads?.length === 0 && <p>এই ক্যাটাগরিতে এখনো কোনো বিজ্ঞাপন নেই।</p>}
+      {ads?.length === 0 && <EmptyState title="এই ক্যাটাগরিতে কোনো বিজ্ঞাপন নেই" hint="অন্য ক্যাটাগরি বেছে দেখুন, অথবা নিজের বিজ্ঞাপন দিন।" actionTo="/classifieds/new" actionLabel="+ বিজ্ঞাপন দাও" />}
     </div>
   );
 }

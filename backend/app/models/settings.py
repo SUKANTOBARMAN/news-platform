@@ -2,10 +2,12 @@
 Module 3 — Global UI, Pages & Settings
 টেবিল: settings, pages, menus, menu_items (Redirect আপাতত বাদ, পরে যোগ হবে)
 """
+from datetime import datetime
+
 from sqlalchemy import ForeignKey, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, SoftDeleteMixin
 
 
 class Setting(Base, TimestampMixin):
@@ -22,7 +24,7 @@ class Setting(Base, TimestampMixin):
     is_public: Mapped[bool] = mapped_column(default=False)
 
 
-class Page(Base, TimestampMixin):
+class Page(Base, TimestampMixin, SoftDeleteMixin):
     """স্ট্যাটিক CMS পেজ (About, Privacy Policy)।"""
 
     __tablename__ = "pages"
@@ -66,3 +68,17 @@ class MenuItem(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(default=True)
 
     menu: Mapped["Menu"] = relationship(back_populates="items")
+
+class PageRevision(Base):
+    """CMS পেজ বদলানোর আগের অবস্থার স্ন্যাপশট (ফেরত আনার জন্য)।"""
+
+    __tablename__ = "page_revisions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    page_id: Mapped[int] = mapped_column(ForeignKey("pages.id"), index=True)
+    title: Mapped[str] = mapped_column(String(255))
+    content: Mapped[dict] = mapped_column(JSON)
+    meta_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    meta_description: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    changed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column()

@@ -13,8 +13,13 @@ def _login(client, email):
 
 
 def _set_journalist(db_session, email, value):
+    """journalist = reporter রোল (শুধু নিজের লেখা, প্রকাশের অধিকার নেই)।"""
+    from app.models.user import Role
+
     user = db_session.scalar(select(User).where(User.email == email))
     user.is_journalist = value
+    if value:
+        user.roles.append(db_session.scalar(select(Role).where(Role.name == "reporter")))
     db_session.commit()
 
 
@@ -22,11 +27,14 @@ def _make_article(client, headers, slug):
     cat = client.post(
         "/api/v1/admin/taxonomy/categories", json={"name": f"c-{slug}", "slug": f"c-{slug}"}
     ).json()
-    return client.post(
+    art = client.post(
         "/api/v1/editorial/articles/",
         headers=headers,
         json={"headline": "পরীক্ষা", "slug": slug, "primary_category_id": cat["id"]},
     ).json()
+    client.patch(f"/api/v1/editorial/articles/{art['id']}", headers=headers,
+                 json={"rich_content": {"type": "doc", "content": [{"type": "paragraph"}]}})
+    return art
 
 
 def test_full_review_flow_then_publish(client, db_session):

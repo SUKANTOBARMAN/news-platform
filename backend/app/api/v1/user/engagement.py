@@ -13,8 +13,10 @@ from app.models.article import Article
 from app.models.user import User
 from app.models.engagement import ArticleReaction, Bookmark, Comment, Following, Puzzle, UserPuzzleSession
 from app.schemas.engagement import (
+    CommentUpdate,
     ArticleReactionIn,
     BookmarkCreate,
+    BookmarkArticleOut,
     BookmarkOut,
     CommentCreate,
     CommentOut,
@@ -24,7 +26,8 @@ from app.schemas.engagement import (
     PuzzleSessionOut,
 )
 
-from app.models.compliance import OfflineDownload
+from app.models.compliance import OfflineDownload, SeoMetadata
+from app.models.media import MediaAsset
 from app.schemas.compliance import OfflineDownloadCreateIn, OfflineDownloadOut
 from app.models.institution import Institution
 from app.models.taxonomy import Category, Topic
@@ -144,6 +147,44 @@ def remove_reaction(
 # ── Bookmarks ──
 
 
+def _with_articles(db: Session, bookmarks: list[Bookmark]) -> list[BookmarkOut]:
+    """প্রতিটা বুকমার্কের সাথে আর্টিকেলের শিরোনাম, slug ও ছবি জুড়ে দেয় (N+1 ছাড়াই)।"""
+    article_ids = [b.article_id for b in bookmarks]
+    articles = (
+        {a.id: a for a in db.scalars(select(Article).where(Article.id.in_(article_ids)))}
+        if article_ids
+        else {}
+    )
+    seo_rows = (
+        list(db.scalars(select(SeoMetadata).where(SeoMetadata.seoable_type == "Article", SeoMetadata.seoable_id.in_(article_ids))))
+        if article_ids
+        else []
+    )
+    asset_ids = [s.featured_image_asset_id for s in seo_rows if s.featured_image_asset_id]
+    assets = {a.id: a for a in db.scalars(select(MediaAsset).where(MediaAsset.id.in_(asset_ids)))} if asset_ids else {}
+    image_by_article = {
+        s.seoable_id: f"/{assets[s.featured_image_asset_id].file_path}"
+        for s in seo_rows
+        if s.featured_image_asset_id in assets
+    }
+
+    result: list[BookmarkOut] = []
+    for b in bookmarks:
+        out = BookmarkOut.model_validate(b)
+        a = articles.get(b.article_id)
+        if a:
+            out.article = BookmarkArticleOut(
+                id=a.id,
+                headline=a.headline,
+                slug=a.slug,
+                kicker=a.kicker,
+                primary_category_id=a.primary_category_id,
+                featured_image_url=image_by_article.get(a.id),
+            )
+        result.append(out)
+    return result
+
+
 @router.post("/bookmarks", response_model=BookmarkOut, status_code=201)
 def add_bookmark(
     payload: BookmarkCreate,
@@ -174,7 +215,9 @@ def list_bookmarks(
     stmt = select(Bookmark).where(Bookmark.user_id == current_user.id)
     if folder_name:
         stmt = stmt.where(Bookmark.folder_name == folder_name)
-    return list(db.scalars(stmt))
+    stmt = stmt.order_by(Bookmark.created_at.desc())
+    bookmarks = list(db.scalars(stmt))
+    return _with_articles(db, bookmarks)
 
 
 @router.delete("/bookmarks/{article_id}", status_code=204)
@@ -398,3 +441,23 @@ def list_my_downloads(
 ):
     stmt = select(OfflineDownload).where(OfflineDownload.user_id == current_user.id)
     return list(db.scalars(stmt))
+
+@router.patch("/comments/{comment_id}", response_model=CommentOut)
+def edit_comment(
+    comment_id: int,
+    payload: CommentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    body = payload.body.strip()
+    if not body:
+        raise HTTPException(status_code=400, detail="মন্তব্য ফাঁকা হতে পারে না")
+    comment = db.scalar(select(Comment).where(Comment.id == comment_id))
+    if not comment or comment.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="কমেন্ট পাওয়া যায়নি")
+    if comment.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="শুধু নিজের কমেন্ট এডিট করা যায়")
+    comment.body = body
+    db.commit()
+    db.refresh(comment)
+    return comment

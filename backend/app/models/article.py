@@ -9,7 +9,7 @@ Module 6 — Core Editorial Engine (মূল অংশ)
 """
 from datetime import datetime
 
-from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -51,6 +51,10 @@ class Article(Base, TimestampMixin):
     is_breaking: Mapped[bool] = mapped_column(default=False)
     reading_time_minutes: Mapped[int | None] = mapped_column(nullable=True)
     word_count: Mapped[int | None] = mapped_column(nullable=True)
+    # প্রতি কনটেন্ট-বদলে +১; দুই ট্যাব/জনের লেখা চুপচাপ মুছে ফেলা আটকাতে (optimistic concurrency)
+    rich_content_version: Mapped[int] = mapped_column(default=0, server_default="0")
+    # বিকল্প শিরোনামের তালিকা (সর্বোচ্চ ৮টি) — সম্পাদকীয় তুলনার জন্য; পাঠককে দেখানো হয় না
+    headline_variants: Mapped[list | None] = mapped_column(JSON, nullable=True)
     seo_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     seo_description: Mapped[str | None] = mapped_column(String(300), nullable=True)
     view_count: Mapped[int] = mapped_column(default=0)
@@ -58,8 +62,22 @@ class Article(Base, TimestampMixin):
     published_at: Mapped[datetime | None] = mapped_column(nullable=True)
     scheduled_at: Mapped[datetime | None] = mapped_column(nullable=True)
     assigned_editor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    # ডেস্ক ও "বল কার কোর্টে": এখন লেখাটি কার/কোন ভূমিকার কাছে ও কবে থেকে (প্রতিটি স্ট্যাটাস-বদলে হালনাগাদ)
+    desk_id: Mapped[int | None] = mapped_column(ForeignKey("editorial_desks.id"), nullable=True, index=True)
+    holder_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    holder_role: Mapped[str | None] = mapped_column(String(20), nullable=True)  # author|editor|publisher|system
+    holder_since: Mapped[datetime | None] = mapped_column(nullable=True)
     homepage_position: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # লোকেশন (সবচেয়ে নির্দিষ্টটা দিলে ওপরের স্তর নিজে বসে) ও কলামিস্ট/সুখবর — নতুন হোমপেজ ব্লকের জন্য
+    division_id: Mapped[int | None] = mapped_column(ForeignKey("geo_divisions.id", ondelete="SET NULL"), nullable=True, index=True)
+    district_id: Mapped[int | None] = mapped_column(ForeignKey("geo_districts.id", ondelete="SET NULL"), nullable=True, index=True)
+    upazila_id: Mapped[int | None] = mapped_column(ForeignKey("geo_upazilas.id", ondelete="SET NULL"), nullable=True, index=True)
+    columnist_id: Mapped[int | None] = mapped_column(ForeignKey("columnists.id", ondelete="SET NULL"), nullable=True, index=True)
+    is_good_news: Mapped[bool] = mapped_column(default=False, server_default="0")
     institution_id: Mapped[int | None] = mapped_column(ForeignKey("institutions.id"), nullable=True)
+    featured_image_id: Mapped[int | None] = mapped_column(ForeignKey("media_assets.id"), nullable=True, index=True)
+    featured_image_caption: Mapped[str | None] = mapped_column(String(500), nullable=True)  # ছবির ক্যাপশন (আর্টিকেল-স্তরে ওভাররাইড)
+    featured_image_credit: Mapped[str | None] = mapped_column(String(255), nullable=True)   # ফটোগ্রাফার/সূত্র
     # lead, breaking_ticker, scroll_bar, popup_notification -- হোমপেজে কোথায় দেখাবে
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
@@ -111,6 +129,17 @@ class EditorialLock(Base, TimestampMixin):
     article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), unique=True)
     locked_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     expires_at: Mapped[datetime] = mapped_column()
+
+
+class ArticleCollabState(Base):
+    """রিয়েল-টাইম সহ-সম্পাদনার Yjs অবস্থা (collab সার্ভিস সংরক্ষণ করে) + কেউ সক্রিয় আছে কি না।"""
+    __tablename__ = "article_collab_state"
+
+    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id", ondelete="CASCADE"), primary_key=True)
+    state: Mapped[bytes | None] = mapped_column(LargeBinary(length=16_777_215).with_variant(LargeBinary, "sqlite"), nullable=True)
+    epoch: Mapped[str | None] = mapped_column(String(36), nullable=True)  # অবস্থা রিসেট হলে বদলায় — ক্লায়েন্টের অফলাইন কপি অচল চেনার জন্য
+    updated_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    active_until: Mapped[datetime | None] = mapped_column(nullable=True)
 
 
 class ArticleAuthor(Base):
@@ -183,3 +212,28 @@ class ArticleEditorialComment(Base):
     body: Mapped[str] = mapped_column(Text)
     is_resolved: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column()
+
+class ArticleStatusHistory(Base):
+    """প্রতিটি স্ট্যাটাস বদলের লগ — কে, কখন, কেন (ফেরত দিলে কারণসহ)।"""
+
+    __tablename__ = "article_status_history"
+    __table_args__ = (Index("ix_ash_article_created", "article_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), index=True)
+    from_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    to_status: Mapped[str] = mapped_column(String(20))
+    changed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
+class SlugRedirect(Base):
+    """slug বদলালে পুরনো URL যেন ভাঙে না — পুরনো slug -> নতুন slug (SEO)।"""
+
+    __tablename__ = "slug_redirects"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    old_slug: Mapped[str] = mapped_column(String(500), unique=True, index=True)
+    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)

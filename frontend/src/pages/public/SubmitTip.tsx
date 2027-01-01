@@ -22,12 +22,12 @@ export default function SubmitTipPage() {
   if (submitMutation.isSuccess) {
     return (
       <div className="tip-confirmation">
-        <h2>✓ তোমার টিপ পাঠানো হয়েছে</h2>
-        <p>এই কোডটা সংরক্ষণ করো — এটা দিয়েই পরে তোমার টিপের স্ট্যাটাস চেক করতে পারবে। এটা কোথাও লেখা থাকবে না, শুধু একবারই দেখানো হচ্ছে।</p>
+        <h2>✓ আপনার টিপ পাঠানো হয়েছে</h2>
+        <p>এই কোডটা সংরক্ষণ করুন — এটা দিয়েই পরে তোমার টিপের স্ট্যাটাস দেখতে পারবেন। এটা কোথাও লেখা থাকবে না, শুধু একবারই দেখানো হচ্ছে।</p>
         <div className="tracking-code-box">{submitMutation.data.anonymous_tracking_code}</div>
         <p className="tip-hint">
           <a href={`/tip-status?code=${submitMutation.data.anonymous_tracking_code}`}>
-            এখনই স্ট্যাটাস চেক করো
+            এখনই অবস্থা দেখুন
           </a>
         </p>
       </div>
@@ -36,9 +36,9 @@ export default function SubmitTipPage() {
 
   return (
     <div className="auth-form-container">
-      <h2>গোপনীয় টিপ পাঠাও</h2>
+      <h2>গোপনীয় টিপ পাঠান</h2>
       <p className="tip-privacy-note">
-        🔒 এটা সম্পূর্ণ অ্যানোনিমাস — তোমার লগইন, IP, বা কোনো পরিচয়-প্রকাশক তথ্য সংরক্ষণ করা হয় না।
+        🔒 এটা সম্পূর্ণ অ্যানোনিমাস — আপনার লগইন, IP, বা কোনো পরিচয়-প্রকাশক তথ্য সংরক্ষণ করা হয় না।
       </p>
 
       <form onSubmit={handleSubmit} className="auth-form">
@@ -59,11 +59,11 @@ export default function SubmitTipPage() {
             onChange={(e) => setMessage(e.target.value)}
             rows={6}
             required
-            placeholder="যা জানাতে চাও বিস্তারিত লেখো..."
+            placeholder="যা জানাতে চান বিস্তারিত লিখুন…"
           />
         </label>
         <button type="submit" className="btn-primary" disabled={submitMutation.isPending}>
-          {submitMutation.isPending ? "পাঠানো হচ্ছে..." : "গোপনীয়ভাবে পাঠাও"}
+          {submitMutation.isPending ? "পাঠানো হচ্ছে..." : "নিরাপদে জমা দিন"}
         </button>
       </form>
     </div>

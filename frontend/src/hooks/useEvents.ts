@@ -9,6 +9,7 @@ import {
   listEvents,
   type EventCreatePayload,
 } from "@/api/events";
+import { uploadEventCover } from "@/api/uploads";
 
 export function useEvents() {
   return useQuery({
@@ -28,7 +29,17 @@ export function useEvent(slug: string) {
 export function useCreateEvent() {
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: (payload: EventCreatePayload) => createEvent(payload),
+    mutationFn: async ({ cover, ...payload }: EventCreatePayload & { cover?: File | null }) => {
+      const event = await createEvent(payload);
+      if (cover) {
+        try {
+          return await uploadEventCover(event.id, cover);
+        } catch {
+          return event; // ছবি না গেলেও ইভেন্ট তৈরি হয়ে গেছে — পরে আবার দেওয়া যাবে
+        }
+      }
+      return event;
+    },
     onSuccess: (event) => {
       navigate(`/events/${event.slug}/manage`);
     },

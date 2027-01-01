@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { useMarkAsRead, useMyNotifications } from "@/hooks/useNotifications";
 import { formatDateTime } from "@/lib/utils";
@@ -7,6 +8,22 @@ export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const { data: notifications } = useMyNotifications();
   const markAsReadMutation = useMarkAsRead();
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setIsOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
 
   const unreadCount = notifications?.filter((n) => !n.read_at).length ?? 0;
 
@@ -20,8 +37,8 @@ export default function NotificationBell() {
   }
 
   return (
-    <div className="notification-bell-container">
-      <button className="notification-bell" onClick={() => setIsOpen(!isOpen)}>
+    <div className="notification-bell-container" ref={wrapRef}>
+      <button className="notification-bell" aria-label="নোটিফিকেশন" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
         🔔
         {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
       </button>
@@ -29,7 +46,7 @@ export default function NotificationBell() {
       {isOpen && (
         <div className="notification-dropdown">
           <div className="notification-dropdown-header">
-            <h4>নোটিফিকেশন</h4>
+            <h4>নোটিফিকেশন{unreadCount > 0 && <span className="notif-count">{unreadCount.toLocaleString("bn-BD")} নতুন</span>}</h4>
             <button className="link-button" onClick={() => setIsOpen(false)}>
               ✕
             </button>
@@ -55,6 +72,9 @@ export default function NotificationBell() {
               </div>
             ))}
           </div>
+          <Link to="/notifications" className="notification-all-link" onClick={() => setIsOpen(false)}>
+            সব নোটিফিকেশন দেখুন →
+          </Link>
         </div>
       )}
     </div>

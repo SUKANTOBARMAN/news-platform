@@ -15,7 +15,7 @@ export default function LiveEventDetailPage() {
   return (
     <div className="live-event-detail">
       <div className="live-event-header">
-        {event.status === "live" && <span className="live-indicator-large">🔴 লাইভ চলছে</span>}
+        {event.status === "live" && <span className="live-indicator-large"><i className="live-dot" aria-hidden="true" />সরাসরি</span>}
         <h1>{event.title}</h1>
         <span className="event-time">
           শুরু: {formatDateTime(event.start_time)}
@@ -23,6 +23,7 @@ export default function LiveEventDetailPage() {
         </span>
       </div>
 
+      <div className="live-layout">
       <div className="live-updates-feed">
         {event.updates.map((update) => (
           <div
@@ -31,10 +32,13 @@ export default function LiveEventDetailPage() {
               update.is_pinned ? "update-pinned" : ""
             }`}
           >
-            {update.is_breaking && <span className="badge-breaking">ব্রেকিং</span>}
-            {update.is_pinned && <span className="pin-icon">📌</span>}
-            <p>{update.content.text}</p>
-            <span className="update-time">{formatDateTime(update.published_at)}</span>
+            <span className="update-time" title={formatDateTime(update.published_at)}>
+              {new Date(update.published_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
+            </span>
+            <div className="update-body">
+              <p>{update.content.text}</p>
+              {update.is_breaking && <span className="badge-breaking">ব্রেকিং</span>}
+            </div>
           </div>
         ))}
         {event.updates.length === 0 && (
@@ -44,8 +48,20 @@ export default function LiveEventDetailPage() {
         )}
       </div>
 
+      {event.updates.some((u) => u.is_pinned) && (
+        <aside className="live-pinned">
+          <h3>পিন করা</h3>
+          {event.updates
+            .filter((u) => u.is_pinned)
+            .map((u) => (
+              <p key={u.id}>{u.content.text}</p>
+            ))}
+        </aside>
+      )}
+      </div>
+
       {event.status === "live" && (
-        <p className="live-refresh-hint">🔄 প্রতি ৫ সেকেন্ডে অটো-রিফ্রেশ হচ্ছে</p>
+        <p className="live-refresh-hint">প্রতি ৫ সেকেন্ডে নিজে থেকে আপডেট হচ্ছে</p>
       )}
     </div>
   );

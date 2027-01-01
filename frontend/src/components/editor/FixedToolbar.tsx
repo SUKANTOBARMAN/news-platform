@@ -1,6 +1,9 @@
 import type { Editor } from "@tiptap/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
+import DictationButton from "@/components/editor/DictationButton";
+import TranscribePanel from "@/components/editor/TranscribePanel";
+import SpellCheckUI from "@/components/editor/SpellCheckUI";
 import FindReplacePanel from "@/components/editor/FindReplacePanel";
 import {
   AlignCenter,
@@ -9,11 +12,9 @@ import {
   AlignRight,
   Bold,
   Code2,
-  Heading1,
-  Heading2,
-  Heading3,
-  Heading4,
   Highlighter,
+  Info,
+  Newspaper,
   ImageIcon,
   Italic,
   Link2,
@@ -33,9 +34,12 @@ import {
   Underline as UnderlineIcon,
   Undo2,
   Video,
+  PenLine,
   Superscript as CitationIcon,
 } from "lucide-react";
 
+import EditorDialog, { type DialogKind } from "@/components/editor/EditorDialog";
+import TextToolsMenu from "@/components/editor/TextToolsMenu";
 import KeyboardShortcutsModal from "@/components/editor/KeyboardShortcutsModal";
 import TableToolbarButtons from "@/components/editor/TableToolbarButtons";
 import ColorPicker from "@/components/editor/ColorPicker";
@@ -73,6 +77,9 @@ function Divider() {
   return <div className="toolbar-divider" />;
 }
 
+const suggestOn = (e: Editor) => Boolean((e.storage as unknown as Record<string, { enabled?: boolean }>).suggestions?.enabled);
+const phoneticOn = (e: Editor) => Boolean((e.storage as unknown as Record<string, { enabled?: boolean }>).phoneticInput?.enabled);
+
 export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedToolbarProps) {
   const [showFindReplace, setShowFindReplace] = useState(false);
   
@@ -80,27 +87,27 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
     document.getElementById("rte-image-upload-trigger")?.click();
   }
 
-  function insertYoutube() {
-    const url = window.prompt("YouTube ভিডিওর URL দাও:");
-    if (url) editor.chain().focus().setYoutubeVideo({ src: url }).run();
-  }
+  const [dialog, setDialog] = useState<DialogKind | null>(null);
 
-  function insertAudio() {
-    const url = window.prompt("অডিও ফাইলের URL দাও:");
-    if (!url) return;
-    const title = window.prompt("অডিও ক্লিপের শিরোনাম (ঐচ্ছিক):") ?? "";
-    editor.chain().focus().insertContent({ type: "audioEmbed", attrs: { url, title } }).run();
-  }
-
-  function insertSocialEmbed() {
-    const url = window.prompt("Twitter/X পোস্টের URL দাও:");
-    if (url) editor.chain().focus().insertContent({ type: "socialEmbed", attrs: { url, platform: "twitter" } }).run();
-  }
-
-  function insertLink() {
-    const url = window.prompt("লিংকের URL দাও:");
-    if (url) editor.chain().focus().setLink({ href: url }).run();
-  }
+  useEffect(() => {
+    const open = (e: Event) => setDialog((e as CustomEvent<DialogKind>).detail);
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && editor.isFocused) {
+        e.preventDefault();
+        setDialog("link");
+      }
+    };
+    window.addEventListener("editor:dialog", open);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("editor:dialog", open);
+      window.removeEventListener("keydown", key);
+    };
+  }, [editor]);
+  const insertYoutube = () => setDialog("youtube");
+  const insertAudio = () => setDialog("audio");
+  const insertSocialEmbed = () => setDialog("social");
+  const insertLink = () => setDialog("link");
 
   function insertCitation() {
     editor.chain().focus().insertContent({ type: "citation", attrs: { text: "", url: "" } }).run();
@@ -115,18 +122,31 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
     <div className="fixed-toolbar">
       <div className="toolbar-scroll">
         <div className="toolbar-group">
-          <IconButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive("heading", { level: 1 })} title="হেডিং ১">
-            <Heading1 size={16} />
-          </IconButton>
-          <IconButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive("heading", { level: 2 })} title="হেডিং ২">
-            <Heading2 size={16} />
-          </IconButton>
-          <IconButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} isActive={editor.isActive("heading", { level: 3 })} title="হেডিং ৩">
-            <Heading3 size={16} />
-          </IconButton>
-          <IconButton onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()} isActive={editor.isActive("heading", { level: 4 })} title="হেডিং ৪">
-            <Heading4 size={16} />
-          </IconButton>
+          <select
+            className="style-select"
+            aria-label="লেখার ধরন"
+            title="লেখার ধরন"
+            value={
+              editor.isActive("heading", { level: 2 }) ? "h2"
+              : editor.isActive("heading", { level: 3 }) ? "h3"
+              : editor.isActive("heading", { level: 4 }) ? "h4"
+              : editor.isActive("blockquote") ? "quote"
+              : "p"
+            }
+            onChange={(e) => {
+              const v = e.target.value;
+              const c = editor.chain().focus();
+              if (v === "p") c.setParagraph().run();
+              else if (v === "quote") c.setParagraph().toggleBlockquote().run();
+              else c.setHeading({ level: Number(v[1]) as 2 | 3 | 4 }).run();
+            }}
+          >
+            <option value="p">সাধারণ অনুচ্ছেদ</option>
+            <option value="h2">শিরোনাম ২</option>
+            <option value="h3">উপ-শিরোনাম ৩</option>
+            <option value="h4">উপ-শিরোনাম ৪</option>
+            <option value="quote">উদ্ধৃতি</option>
+          </select>
         </div>
 
         <Divider />
@@ -190,6 +210,12 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
           <IconButton onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive("blockquote")} title="উক্তি">
             <Quote size={16} />
           </IconButton>
+          <IconButton onClick={() => (editor.chain().focus() as any).toggleCallout("info").run()} isActive={editor.isActive("callout")} title="তথ্যবাক্স (কলআউট)">
+            <Info size={16} />
+          </IconButton>
+          <IconButton onClick={() => window.dispatchEvent(new CustomEvent("editor:related"))} title="এটাও পড়ুন কার্ড (অন্য লেখার লিংক-কার্ড)">
+            <Newspaper size={16} />
+          </IconButton>
           <IconButton onClick={insertPullQuote} title="Pull Quote (বড় হাইলাইটেড উক্তি)">
             <Type size={16} />
           </IconButton>
@@ -227,7 +253,7 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
           <IconButton onClick={insertSocialEmbed} title="সোশ্যাল মিডিয়া এম্বেড (Twitter/X)">
             <MessageCircle size={16} />
           </IconButton>
-          <IconButton onClick={insertLink} title="লিংক">
+          <IconButton onClick={insertLink} isActive={editor.isActive("link")} title="লিংক (Ctrl+K)">
             <Link2 size={16} />
           </IconButton>
           <IconButton onClick={insertCitation} title="ফুটনোট/সাইটেশন">
@@ -252,6 +278,28 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
       </div>
 
       <div className="toolbar-group toolbar-group-end">
+          <button
+            type="button"
+            className={`icon-btn${suggestOn(editor) ? " icon-btn-active" : ""}`}
+            title="সাজেশন মোড (ট্র্যাক চেঞ্জেস) — পরিবর্তন প্রস্তাব হিসেবে থাকবে, সরাসরি বসবে না"
+            aria-pressed={suggestOn(editor)}
+            onClick={() => editor.chain().focus().setSuggestMode(!suggestOn(editor)).run()}
+          >
+            <PenLine size={16} />
+          </button>
+          <button
+            type="button"
+            className={`icon-btn phonetic-btn${phoneticOn(editor) ? " icon-btn-active" : ""}`}
+            title="ফোনেটিক বাংলা টাইপিং (অভ্র-স্টাইল) — Ctrl+Shift+B"
+            aria-pressed={phoneticOn(editor)}
+            onClick={() => editor.chain().focus().setPhonetic().run()}
+          >
+            অ
+          </button>
+          <TextToolsMenu editor={editor} />
+          <SpellCheckUI editor={editor} />
+          <DictationButton editor={editor} />
+          <TranscribePanel editor={editor} />
           <button type="button" className="icon-btn" onClick={() => setShowFindReplace(!showFindReplace)} title="খুঁজো ও বদলাও">
             <Search size={16} />
           </button>
@@ -263,6 +311,7 @@ export default function FixedToolbar({ editor, theme, onToggleTheme }: FixedTool
     </div>
 
       {showFindReplace && <FindReplacePanel editor={editor} onClose={() => setShowFindReplace(false)} />}
+      <EditorDialog editor={editor} kind={dialog} onClose={() => setDialog(null)} />
     </>
   );
 }

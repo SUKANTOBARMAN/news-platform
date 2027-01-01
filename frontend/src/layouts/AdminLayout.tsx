@@ -1,20 +1,11 @@
-import { Outlet } from "react-router-dom";
+import AdminShell from "@/layouts/AdminShell";
+import { ADMIN_NAV_GROUPS } from "@/layouts/adminNavGroups";
 import "@/layouts/admin.css";
 
-import AdminSidebar from "@/layouts/AdminSidebar";
-
 /**
- * AdminLayout এখন শুধু কম্পোজিশন করে -- আসল sidebar গ্রুপিং, expand/collapse
- * state, active-link হাইলাইট সব AdminSidebar.tsx আর adminNavGroups.ts-এ।
- * নতুন অ্যাডমিন পেজ যোগ করার সময় শুধু adminNavGroups.ts-এ একটা লাইন যোগ করবে।
+ * AdminLayout এখন শুধু AdminShell-এ সঠিক মেনু পাঠায়। নতুন অ্যাডমিন পেজ যোগ করতে
+ * শুধু adminNavGroups.ts-এ একটা লাইন যোগ করলেই হবে।
  */
 export default function AdminLayout() {
-  return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="admin-content">
-        <Outlet />
-      </main>
-    </div>
-  );
+  return <AdminShell brand="নিউজ প্ল্যাটফর্ম" homeTo="/admin" groups={ADMIN_NAV_GROUPS} newTo="/editorial/articles/new" newLabel="নতুন" />;
 }

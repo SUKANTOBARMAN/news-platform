@@ -57,6 +57,7 @@ class MenuItemCreate(BaseModel):
 class MenuItemOut(BaseModel):
     model_config = {"from_attributes": True}
     id: int
+    is_active: bool = True
     label: str
     url: str | None = None
     parent_id: int | None = None
@@ -75,4 +76,23 @@ class MenuOut(BaseModel):
     name: str
     slug: str
     locale: str
+    is_active: bool = True
     items: list[MenuItemOut] = []
+
+class MenuUpdate(BaseModel):
+    name: str | None = None
+    slug: str | None = None
+    locale: str | None = None
+    is_active: bool | None = None
+
+
+class MenuItemUpdate(BaseModel):
+    label: str | None = None
+    url: str | None = None
+    parent_id: int | None = None
+    sort_order: int | None = None
+    is_active: bool | None = None
+
+
+class MenuReorderIn(BaseModel):
+    item_ids: list[int]  # নতুন ক্রম অনুযায়ী

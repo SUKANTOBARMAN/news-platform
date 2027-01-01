@@ -1,0 +1,576 @@
+/* ═══════════════════════════════════════════════════════════════════
+   নিউজপেপার থিম — শুধু পাবলিক সাইট (.app-shell = AppLayout)
+   অ্যাডমিন/এডিটোরিয়াল (AdminLayout/JournalistLayout) এতে প্রভাবিত হয় না।
+   এই ফাইল AppLayout-এ সবার শেষে import — তাই .app-shell প্রিফিক্সে পুরনো রুল ওভাররাইড হয়।
+   ═══════════════════════════════════════════════════════════════════ */
+
+.app-shell {
+  --font-serif: "Noto Serif Bengali", "Nirmala UI", serif;
+  --font-sans: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+
+  --np-paper: #fbfaf6;
+  --np-ink: #111111;
+  --np-ink-soft: #444444;
+  --np-muted: #666666;
+  --np-rule: #d9d5c9;
+  --np-rule-soft: #e4e0d4;
+  --np-red: #a4161a;
+  --np-red-hover: #7f1014;
+  --np-placeholder: #e5e1d6;
+
+  --color-accent: var(--np-red);
+  --color-accent-soft: #f7e6e6;
+  --color-ink: var(--np-ink);
+  --color-surface-page: var(--np-paper);
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f3f0e7;
+  --color-border: var(--np-rule);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --shadow-sm: none;
+  --shadow-md: none;
+
+  font-family: var(--font-sans);
+  background: var(--np-paper);
+  color: var(--np-ink);
+}
+.app-shell .app-content { max-width: 1240px; padding: 1.25rem 20px 3rem; }
+.app-shell a:hover { color: var(--np-red); }
+.app-shell :focus-visible { outline: 2px solid var(--np-red); outline-offset: 2px; }
+.app-shell .btn-primary:hover:not(:disabled) { background-color: var(--np-red-hover); box-shadow: none; }
+
+/* ── হেডার / মাস্টহেড ── */
+.app-shell .hd-root { background: var(--np-paper); }
+.app-shell .hd-container { max-width: 1240px; padding: 0 20px; }
+.app-shell .hd-topbar { background: transparent; border-bottom: 1px solid var(--np-rule); font-size: 0.82rem; color: var(--np-ink-soft); }
+.app-shell .hd-topbar-links a { color: var(--np-ink-soft); font-weight: 500; }
+.app-shell .hd-topbar-links a:hover { color: var(--np-red); }
+.app-shell .hd-main { background: transparent; border-bottom: 4px double var(--np-ink); }
+.app-shell .hd-main-grid { padding-block: 1.1rem 0.9rem; }
+.app-shell .hd-brand { text-align: center; }
+.app-shell .hd-logo {
+  display: block; font-family: var(--font-serif); font-size: clamp(1.8rem, 3.6vw, 2.9rem); font-weight: 700;
+  line-height: 1.3; letter-spacing: 0; color: var(--np-ink);
+}
+.app-shell .hd-logo:hover { color: var(--np-ink); }
+@media (max-width: 480px) { .app-shell .hd-logo { font-size: 1.2rem; line-height: 1.2; } }
+@media (max-width: 380px) { .app-shell .hd-logo { font-size: 1.05rem; } }
+.app-shell .hd-tagline { margin: 0.2rem 0 0; font-size: 0.82rem; letter-spacing: 0.04em; color: var(--np-muted); }
+.app-shell .hd-search-input { border-radius: 2px; background: var(--color-surface, #fff); border-color: var(--np-rule); }
+.app-shell .hd-search-input:focus { border-color: var(--np-ink); box-shadow: none; }
+.app-shell .hd-btn-primary { border-radius: 2px; background: var(--np-ink); }
+.app-shell .hd-btn-primary:hover { background: var(--np-red); color: #fff; }
+.app-shell .hd-login-link { color: var(--np-ink); }
+
+.app-shell .hd-nav { background: var(--np-paper); border-top: none; border-bottom: 1px solid var(--np-ink); }
+.app-shell .hd-nav-inner { justify-content: center; flex-wrap: wrap; padding-left: 20px; padding-right: 20px; }
+.app-shell .hd-nav-link { color: var(--np-ink); font-family: var(--font-sans); font-size: 0.98rem; font-weight: 500; padding: 0.65rem 0.8rem; }
+.app-shell .hd-nav-link::after { background: var(--np-red); height: 2px; }
+.app-shell .hd-nav-link:hover,
+.app-shell .hd-nav-item:hover > .hd-nav-link,
+.app-shell .hd-nav-item:focus-within > .hd-nav-link { color: var(--np-red); background: transparent; }
+.app-shell .hd-nav-link-active { color: var(--np-red); }
+.app-shell .hd-dropdown { border-top: 2px solid var(--np-ink); border-radius: 0; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
+.app-shell .hd-mobile-menu { background: var(--np-paper); }
+
+/* ── ব্রেকিং টিকার ── */
+.np-ticker { display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--np-rule); overflow: hidden; }
+.np-ticker-label { flex-shrink: 0; background: var(--np-red); color: #fff; font-weight: 700; font-size: 0.82rem; padding: 0.15rem 0.75rem; }
+.np-ticker-viewport { flex: 1; min-width: 0; overflow: hidden; }
+.np-ticker-track { display: flex; gap: 3rem; width: max-content; white-space: nowrap; font-size: 0.95rem; animation: np-tick 60s linear infinite; }
+.np-ticker-track:hover { animation-play-state: paused; }
+.np-ticker-track a { color: var(--np-ink); }
+@keyframes np-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .np-ticker-track { animation: none; overflow-x: auto; }
+}
+
+/* ── ফ্রন্ট পেজ: ৩ কলাম ── */
+.hp-page { gap: 1.25rem; }
+.np-front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); margin-top: 0.4rem; }
+.np-col-left { padding-right: 22px; border-right: 1px solid var(--np-rule); }
+.np-col-center { padding: 0 22px; }
+.np-col-right { padding-left: 22px; border-left: 1px solid var(--np-rule); display: flex; flex-direction: column; gap: 1.6rem; }
+
+.np-kicker { margin: 0 0 0.25rem; font-size: 0.8rem; font-weight: 700; color: var(--np-red); letter-spacing: 0.02em; }
+.np-meta { margin: 0; display: flex; gap: 0.6rem; font-size: 0.8rem; color: var(--np-muted); }
+
+.np-lead-media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--np-placeholder); margin-bottom: 0.9rem; }
+.np-lead-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-lead-headline { margin: 0 0 0.6rem; font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.5rem, 2.4vw, 2.05rem); line-height: 1.45; }
+.np-lead-headline a { color: var(--np-ink); }
+.np-lead-headline a:hover { color: var(--np-red); }
+.np-lead-dek { margin: 0 0 0.6rem; font-size: 1.05rem; line-height: 1.75; color: #333; }
+
+.np-mid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 2px solid var(--np-ink); }
+
+.np-text-story { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--np-rule); }
+.np-text-story:last-child { border-bottom: none; margin-bottom: 0; }
+.np-text-headline { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: 1.12rem; font-weight: 600; line-height: 1.55; }
+.np-text-headline a { color: var(--np-ink); }
+.np-text-headline a:hover { color: var(--np-red); }
+.np-text-dek { margin: 0; font-size: 0.93rem; line-height: 1.7; color: var(--np-ink-soft); }
+
+/* সাইডবার বক্স (সর্বশেষ / সর্বাধিক পঠিত) */
+.np-box-title { margin: 0 0 0.5rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--np-ink); font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; }
+.np-latest, .np-popular { list-style: none; margin: 0; padding: 0; }
+.np-latest li { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--np-rule-soft); }
+.np-latest li > a:only-child { grid-column: 1 / -1; }
+.np-latest-time { font-size: 0.8rem; font-weight: 700; color: var(--np-red); padding-top: 0.15rem; }
+.np-latest a, .np-popular a { font-size: 0.97rem; line-height: 1.6; font-weight: 500; color: var(--np-ink); }
+.np-latest a:hover, .np-popular a:hover { color: var(--np-red); }
+.np-popular li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--np-rule-soft); }
+.np-popular-rank { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 800; line-height: 1.1; color: #c9c3b3; }
+
+/* ── হোম: ক্যাটাগরি সেকশন (পুরনো hp-* রুল ওভাররাইড) ── */
+.hp-layout-full { display: block; margin-top: 0.5rem; }
+.app-shell .hp-main { gap: 2.2rem; }
+.app-shell .hp-section-header { border-top: 3px solid var(--np-ink); border-bottom: 1px solid var(--np-rule); padding: 0.55rem 0; }
+.app-shell .hp-section-header::after { display: none; }
+.app-shell .hp-section-title { font-size: 1.3rem; font-weight: 700; }
+.app-shell .hp-section-title a::before { display: none; }
+.app-shell .hp-sub-chip { border: none; border-radius: 0; padding: 0.1rem 0.4rem; background: transparent; color: var(--np-ink-soft); font-size: 0.85rem; }
+.app-shell .hp-sub-chip:hover { color: var(--np-red); border-color: transparent; }
+.app-shell .hp-section-more { color: var(--np-ink); }
+.app-shell .hp-card-media, .app-shell .hp-row-thumb { border-radius: 0; background: var(--np-placeholder); }
+.app-shell .hp-card-placeholder { background: var(--np-placeholder); }
+.app-shell .hp-card-headline { font-family: var(--font-serif); font-weight: 600; line-height: 1.55; }
+.app-shell .hp-card-headline a, .app-shell .hp-row-headline a { color: var(--np-ink); }
+.app-shell .hp-card-headline a:hover, .app-shell .hp-row-headline a:hover { color: var(--np-red); }
+.app-shell .hp-card-large .hp-card-headline { font-size: 1.4rem; }
+.app-shell .hp-row-headline { font-family: var(--font-serif); }
+.app-shell .hp-card-time, .app-shell .hp-latest-time { color: var(--np-muted); }
+.app-shell .kicker { color: var(--np-red); }
+.app-shell .badge-breaking { background: var(--np-red); border-radius: 0; }
+.app-shell .hp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+
+/* ── ক্যাটাগরি পেজ ── */
+.app-shell .category-page-header { background: transparent; box-shadow: none; padding: 0.8rem 0; border-top: 4px double var(--np-ink); border-bottom: 1px solid var(--np-rule); border-radius: 0; }
+.app-shell .category-page-title { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; }
+.app-shell .article-card { background: transparent; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--np-rule); }
+.app-shell .article-card:hover { transform: none; box-shadow: none; }
+
+/* ── আর্টিকেল পেজ ── */
+.app-shell .article-page { max-width: 760px; margin: 0 auto; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+.app-shell .article-page-header { padding: 1rem 0 0; }
+.app-shell .article-headline { font-family: var(--font-serif); font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 700; line-height: 1.45; letter-spacing: 0; margin-bottom: 0.9rem; }
+.app-shell .article-subheadline { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.7; }
+.app-shell .article-kicker { font-size: 0.85rem; letter-spacing: 0.02em; text-transform: none; }
+.app-shell .article-byline-row { border-top: 2px solid var(--np-ink); border-bottom: 1px solid var(--np-rule); }
+.app-shell .article-hero-image { margin: 1rem 0 0; }
+.app-shell .article-hero-image img { height: auto; max-height: 480px; }
+.app-shell .article-hero-image figcaption { padding: 0.5rem 0; background: transparent; border-bottom: 1px solid var(--np-rule); font-style: normal; color: var(--np-muted); }
+.app-shell .article-body { padding: 1.5rem 0 2rem; }
+.app-shell .article-rich-content { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.95; }
+.app-shell .article-rich-content blockquote::before { color: var(--np-red); }
+.app-shell .correction-banner { margin: 1rem 0; }
+.app-shell .comments-section, .app-shell .reaction-bar, .app-shell .poll-widget { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+.app-shell .article-detail-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+
+/* ── ফুটার ── */
+.app-shell .app-footer { margin-top: 2rem; padding: 1.1rem 20px 1.6rem; border-top: 4px double var(--np-ink); color: var(--np-ink-soft); font-size: 0.88rem; }
+.app-shell .footer-nav a { color: var(--np-ink); font-weight: 600; }
+.app-shell .footer-nav a:hover { color: var(--np-red); }
+
+/* ── মোবাইল ── */
+@media (max-width: 960px) {
+  .np-front { grid-template-columns: minmax(0, 1fr); }
+  .np-col-left, .np-col-center, .np-col-right { padding: 0; border: none; }
+  .np-col-center { order: -1; }
+  .np-col-left { padding-top: 1.2rem; margin-top: 1.2rem; border-top: 2px solid var(--np-ink); }
+  .np-col-right { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 2px solid var(--np-ink); }
+  .app-shell .hp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .hp-feature, .app-shell .hp-feature-right { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .hp-feature-right .hp-feature-main { order: 0; }
+  .app-shell .article-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .article-detail-sidebar { position: static; }
+}
+@media (max-width: 560px) {
+  .np-mid { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .app-content { padding-inline: 14px; }
+  .app-shell .hd-container { padding: 0 14px; }
+}
+
+/* ══════════ আর্টিকেল টুলস / প্রোগ্রেস / আরও পড়ুন ══════════ */
+.app-shell { --article-font-size: 1.2rem; }
+.app-shell .article-rich-content { font-size: var(--article-font-size, 1.2rem); }
+
+.np-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100; background: transparent; pointer-events: none; }
+.np-progress-bar { height: 100%; background: var(--np-red, #a4161a); transition: width 0.08s linear; }
+@media (prefers-reduced-motion: reduce) { .np-progress-bar { transition: none; } }
+
+.np-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--np-rule); }
+.np-tools-group { display: flex; align-items: center; gap: 0.35rem; }
+.np-tools button, .np-tools a {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 38px; height: 38px; padding: 0 0.6rem;
+  border: 1px solid var(--np-rule); background: var(--color-surface, #fff); color: var(--np-ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.np-tools button:hover:not(:disabled), .np-tools a:hover { border-color: var(--np-ink); color: var(--np-red); }
+.np-tools button:disabled { opacity: 0.4; cursor: not-allowed; }
+.np-tools-copied { font-size: 0.75rem; color: var(--np-red); }
+
+.np-related { margin: 2rem 0; padding-top: 0.6rem; border-top: 3px solid var(--np-ink); }
+.np-related-title { margin: 0 0 1rem; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; }
+.np-related-title span { font-weight: 400; color: var(--np-muted); font-size: 0.95rem; }
+.np-related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.4rem; }
+.np-related-media { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--np-placeholder); margin-bottom: 0.5rem; }
+.np-related-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-related-grid h3 { margin: 0 0 0.25rem; font-family: var(--font-serif); font-size: 1.05rem; font-weight: 600; line-height: 1.55; }
+.np-related-grid h3 a { color: var(--np-ink); }
+.np-related-grid h3 a:hover { color: var(--np-red); }
+
+@media (max-width: 560px) { .np-related-grid { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  .app-shell .hd-root, .app-shell .app-footer, .np-tools, .np-progress, .np-related, .article-detail-sidebar,
+  .comments-section, .reaction-bar, .consent-banner { display: none !important; }
+  .app-shell .article-detail-layout { display: block; }
+  .app-shell .article-rich-content { font-size: 12pt; }
+}
+
+/* ══════════ পরের ধাপ: ক্যাটাগরি / সার্চ / লগইন-রেজিস্ট্রেশন (শুধু CSS) ══════════ */
+
+/* ক্যাটাগরি পেজ: প্রথম খবর বড় (২ কলাম জুড়ে), বাকিগুলো ৩ কলামের গ্রিডে, মাঝে সরু রুল */
+.app-shell .category-page { gap: 1.25rem; }
+.app-shell .category-page-header { align-items: flex-end; }
+.app-shell .category-breadcrumb { color: var(--np-muted); }
+.app-shell .category-description { color: var(--np-ink-soft); font-size: 1rem; }
+.app-shell .category-subchips-label { color: var(--np-muted); }
+
+.app-shell .magazine-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.app-shell .magazine-grid .article-card { padding: 0 1.1rem 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--np-rule); border-left: 1px solid var(--np-rule); }
+.app-shell .magazine-grid .article-card:nth-child(3n + 1) { border-left: none; padding-left: 0; }
+.app-shell .magazine-grid .article-card:first-child { grid-column: span 2; border-left: none; padding-left: 0; }
+.app-shell .magazine-grid .article-card:first-child h3 { font-size: 1.7rem; line-height: 1.5; }
+.app-shell .magazine-grid .article-card:first-child .article-card-subheadline { font-size: 1rem; -webkit-line-clamp: 3; }
+.app-shell .magazine-grid .article-card:nth-child(2) { border-left: 1px solid var(--np-rule); padding-left: 1.1rem; }
+.app-shell .article-card-image-link { background: var(--np-placeholder); }
+.app-shell .article-card-image-placeholder { background: var(--np-placeholder); }
+.app-shell .article-card-body { padding: 0.7rem 0 0; }
+.app-shell .article-card-body h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.55; }
+.app-shell .article-card-body h3 a { color: var(--np-ink); }
+.app-shell .article-card-subheadline { color: var(--np-ink-soft); }
+.app-shell .article-meta { display: flex; gap: 0.7rem; font-size: 0.78rem; color: var(--np-muted); }
+
+/* সার্চ */
+.app-shell .search-form { max-width: 640px; }
+.app-shell .search-form input { padding: 0.65rem 0.8rem; border: 1px solid var(--np-ink); border-radius: 0; background: var(--color-surface, #fff); font: inherit; }
+.app-shell .search-form input:focus { outline: 2px solid var(--np-red); outline-offset: 0; }
+.app-shell .search-form .btn-primary { border-radius: 0; background: var(--np-ink); }
+.app-shell .search-form .btn-primary:hover:not(:disabled) { background: var(--np-red); }
+.app-shell .search-result-count { color: var(--np-muted); padding-bottom: 0.6rem; border-bottom: 1px solid var(--np-rule); }
+.app-shell .article-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+
+/* লগইন / রেজিস্ট্রেশন / প্রোফাইল কার্ড */
+.app-shell .auth-form-container, .app-shell .profile-card {
+  background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-top: 4px double var(--np-ink); border-radius: 0; box-shadow: none; padding: 2rem 2rem 1.6rem;
+}
+.app-shell .auth-form-container { max-width: 440px; margin: 2.5rem auto; }
+.app-shell .auth-form-container h2 { margin: 0 0 1.2rem; font-family: var(--font-serif); font-size: 1.7rem; font-weight: 700; text-align: center; }
+.app-shell .auth-form label { font-weight: 600; font-size: 0.92rem; }
+.app-shell .auth-form input, .app-shell .auth-form select, .app-shell .auth-form textarea { border: 1px solid var(--np-rule); border-radius: 0; font: inherit; background: var(--np-paper); }
+.app-shell .auth-form input:focus, .app-shell .auth-form select:focus, .app-shell .auth-form textarea:focus { outline: 2px solid var(--np-red); outline-offset: 0; background: var(--color-surface, #fff); }
+.app-shell .auth-form .btn-primary { background: var(--np-ink); border-radius: 0; padding: 0.75rem 1rem; font-size: 0.95rem; }
+.app-shell .auth-form .btn-primary:hover:not(:disabled) { background: var(--np-red); }
+.app-shell .auth-form-container p { font-size: 0.92rem; }
+.app-shell .auth-form-container p a { color: var(--np-red); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .app-shell .magazine-grid, .app-shell .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .magazine-grid .article-card:first-child { grid-column: span 2; }
+  .app-shell .magazine-grid .article-card, .app-shell .magazine-grid .article-card:nth-child(2), .app-shell .magazine-grid .article-card:nth-child(3n + 1) { border-left: none; padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 560px) {
+  .app-shell .magazine-grid, .app-shell .article-grid { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .magazine-grid .article-card:first-child { grid-column: auto; }
+  .app-shell .auth-form-container { margin: 1.2rem auto; padding: 1.4rem 1.2rem; }
+}
+
+/* ══════════ বাকি পাবলিক পেজ: ইভেন্ট / পডকাস্ট / লাইভ / শ্রেণীবদ্ধ / ফ্যাক্ট-চেক / কুইজ / সাবস্ক্রিপশন ══════════ */
+.app-shell .events-grid, .app-shell .podcast-grid, .app-shell .classifieds-grid, .app-shell .puzzle-grid, .app-shell .plans-grid { gap: 0; }
+
+/* কার্ড → সরু রুল-লাইনের ঘর */
+.app-shell .event-card, .app-shell .classified-card, .app-shell .podcast-card, .app-shell .puzzle-card, .app-shell .plan-card,
+.app-shell .live-event-item, .app-shell .episode-item, .app-shell .factcheck-card, .app-shell .bookmark-item {
+  background: transparent; border-radius: 0; box-shadow: none; border: none; border-top: 3px solid var(--np-ink); padding: 0.9rem 1.1rem 1.2rem 0; margin: 0 1.1rem 1.1rem 0;
+}
+.app-shell .event-card:hover, .app-shell .classified-card:hover, .app-shell .live-event-item:hover { background: var(--color-surface-sunken, #f3f0e7); }
+.app-shell .event-card h3, .app-shell .classified-card h3, .app-shell .podcast-card h3, .app-shell .live-event-item h3, .app-shell .factcheck-card h3, .app-shell .plan-card h3 {
+  font-family: var(--font-serif); font-weight: 600; line-height: 1.5; margin: 0.2rem 0 0.4rem;
+}
+.app-shell .event-time { color: var(--np-red); font-weight: 600; }
+.app-shell .event-venue, .app-shell .classified-location, .app-shell .classified-date, .app-shell .episode-date, .app-shell .factcheck-date, .app-shell .claimant { color: var(--np-muted); }
+.app-shell .badge-virtual { background: transparent; border: 1px solid var(--np-ink); color: var(--np-ink); border-radius: 0; }
+.app-shell .event-price-range, .app-shell .classified-price, .app-shell .tier-price, .app-shell .classified-price-large { color: var(--np-ink); font-family: var(--font-serif); }
+
+/* ডিটেইল পেজের বক্স */
+.app-shell .event-detail, .app-shell .classified-detail, .app-shell .cms-page, .app-shell .live-event-header, .app-shell .podcast-header, .app-shell .subscription-summary,
+.app-shell .ticket-card, .app-shell .puzzle-question-card, .app-shell .puzzle-result, .app-shell .tip-confirmation, .app-shell .privacy-section {
+  background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-top: 4px double var(--np-ink); border-radius: 0; box-shadow: none;
+}
+.app-shell .ticket-tier-card { border: 1px solid var(--np-rule); border-radius: 0; background: var(--color-surface, #fff); }
+.app-shell .tier-selected { border-color: var(--np-ink); background: var(--color-surface-sunken, #f3f0e7); box-shadow: inset 0 -3px 0 var(--np-red); }
+.app-shell .buy-ticket-form, .app-shell .live-update-form { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-radius: 0; }
+.app-shell .buy-ticket-form input, .app-shell .live-update-form textarea, .app-shell .deletion-form textarea { border: 1px solid var(--np-rule); border-radius: 0; background: var(--np-paper); font: inherit; }
+.app-shell .ticket-number-large, .app-shell .puzzle-score { color: var(--np-red); font-family: var(--font-serif); }
+
+/* লাইভ */
+.app-shell .live-indicator, .app-shell .live-indicator-large { color: var(--np-red); }
+.app-shell .live-update-item { background: var(--color-surface, #fff); border-radius: 0; border: 1px solid var(--np-rule); border-left: 4px solid var(--np-ink); }
+.app-shell .update-breaking { border-left-color: var(--np-red); background: #fbf1f1; }
+.app-shell .update-pinned { border-left-color: #b7791f; }
+@media (prefers-reduced-motion: reduce) { .app-shell .live-indicator, .app-shell .live-indicator-large { animation: none; } }
+
+/* ফ্যাক্ট-চেক */
+.app-shell .factcheck-card { border-left: none; }
+.app-shell .rating-badge { border-radius: 0; }
+
+/* কুইজ/পাজল */
+.app-shell .puzzle-option-button { border-radius: 0; border: 1px solid var(--np-rule); background: var(--color-surface, #fff); font: inherit; }
+.app-shell .puzzle-option-button:hover { border-color: var(--np-ink); }
+.app-shell .option-selected { background: var(--np-ink); color: #fff; border-color: var(--np-ink); }
+
+/* সাবস্ক্রিপশন প্ল্যান */
+.app-shell .plans-grid { gap: 1.4rem; }
+.app-shell .plan-card { padding: 1.4rem; margin: 0; background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-top: 4px double var(--np-ink); }
+.app-shell .plan-card-active { border-color: var(--np-red); box-shadow: inset 0 -4px 0 var(--np-red); }
+.app-shell .plan-price { font-family: var(--font-serif); font-weight: 700; }
+.app-shell .plan-features li { border-bottom: 1px solid var(--np-rule-soft); padding: 0.45rem 0; }
+.app-shell .transactions-table { border-radius: 0; border: 1px solid var(--np-rule); }
+.app-shell .transactions-table th { background: var(--color-surface-sunken, #f3f0e7); }
+
+/* পেওয়াল গেট (পড়ার মাঝখানে সাবস্ক্রিপশন আহ্বান) */
+.app-shell .pw-gate__fade { background: linear-gradient(to bottom, transparent, var(--np-paper)); }
+.app-shell .pw-gate__box { background: var(--color-surface, #fff); border: 1px solid var(--np-ink); border-top: 4px double var(--np-ink); border-radius: 0; font-family: var(--font-sans); }
+
+/* সাধারণ ফিল্টার ট্যাব / শিরোনাম */
+.app-shell .app-content > div > h2:first-child, .app-shell .app-content > h2:first-child {
+  font-family: var(--font-serif); font-weight: 700; font-size: 1.7rem; padding-bottom: 0.4rem; border-bottom: 3px solid var(--np-ink);
+}
+
+/* ══════════ পেজের ধরন ৫: ইউজার অ্যাকাউন্ট ও পাবলিক পেজ — সব ডিভাইস ══════════ */
+.app-shell .profile-page, .app-shell .support-page, .app-shell .checkout-page, .app-shell .privacy-settings { max-width: 760px; }
+.app-shell .profile-card, .app-shell .privacy-section, .app-shell .subscription-summary, .app-shell .ticket-list-item, .app-shell .bookmark-item,
+.app-shell .following-group, .app-shell .tip-confirmation, .app-shell .cms-page, .app-shell .puzzle-card, .app-shell .puzzle-question-card {
+  background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-radius: 0; box-shadow: none;
+}
+.app-shell .profile-card p { margin: 0.5rem 0; overflow-wrap: anywhere; }
+.app-shell .tickets-list, .app-shell .bookmarks-list, .app-shell .following-items { display: flex; flex-direction: column; gap: 0.7rem; }
+.app-shell .ticket-list-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.9rem 1rem; }
+.app-shell .ticket-subject { font-weight: 600; overflow-wrap: anywhere; }
+.app-shell .ticket-number { color: #777; font-size: 0.8rem; }
+.app-shell .badge-status { display: inline-block; padding: 1px 9px; font-size: 0.75rem; font-weight: 600; background: #ececec; color: #444; border-radius: 0; }
+.app-shell .badge-status.status-open, .app-shell .badge-status.status-in_progress, .app-shell .badge-status.status-in_review { background: #fdf3dd; color: #8a5a00; }
+.app-shell .badge-status.status-resolved, .app-shell .badge-status.status-approved, .app-shell .badge-status.status-published, .app-shell .badge-status.status-active { background: #e6f6ee; color: #1e6e49; }
+.app-shell .badge-status.status-closed, .app-shell .badge-status.status-cancelled { background: #f7e6e6; color: #a4161a; }
+.app-shell .admin-form, .app-shell .auth-form { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-radius: 0; box-shadow: none; }
+.app-shell .admin-form input, .app-shell .admin-form select, .app-shell .admin-form textarea { min-height: 44px; font: inherit; }
+.app-shell .summary-row { flex-wrap: wrap; gap: 0.3rem 1rem; }
+.app-shell .export-item, .app-shell .deletion-form-actions, .app-shell .search-form { flex-wrap: wrap; }
+.app-shell .bookmark-item { gap: 0.7rem; flex-wrap: wrap; }
+.app-shell .plans-grid { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.app-shell .puzzle-grid { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+.app-shell .admin-index-header, .app-shell .admin-form-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.7rem; margin-bottom: 1.2rem; }
+.app-shell .admin-table { width: 100%; border-collapse: collapse; background: var(--color-surface, #fff); border: 1px solid var(--np-rule); }
+.app-shell .admin-table th { background: var(--color-surface-sunken, #f3f0e7); text-align: left; font-size: 0.78rem; padding: 0.7rem 0.9rem; border-bottom: 2px solid var(--np-ink); }
+.app-shell .admin-table td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--np-rule-soft); font-size: 0.9rem; }
+.app-shell .btn-primary, .app-shell .btn-secondary, .app-shell .btn-danger { min-height: 44px; border-radius: 0; }
+@media (max-width: 699px) {
+  .app-shell .profile-page, .app-shell .support-page, .app-shell .checkout-page, .app-shell .privacy-settings { max-width: 100%; }
+  .app-shell .admin-form .btn-primary, .app-shell .admin-form .btn-secondary, .app-shell .deletion-form-actions > *, .app-shell .search-form > * { width: 100%; }
+  .app-shell .ticket-list-item { flex-direction: column; align-items: flex-start; }
+  .app-shell .bookmark-item { flex-direction: column; align-items: flex-start; }
+  .app-shell .plan-card { padding: 1rem; }
+  .app-shell .puzzle-question-card, .app-shell .privacy-section, .app-shell .cms-page { padding: 1rem; }
+  .app-shell .puzzle-option-button { min-height: 48px; }
+}
+
+/* ══════════ পেজের ধরন ৬: ইভেন্ট, পডকাস্ট, লাইভ, ক্লাসিফাইড, ফ্যাক্ট-চেক, প্ল্যান ও চেকআউট ══════════ */
+.app-shell .page-description { color: #666; margin: 0.4rem 0 1rem; }
+.app-shell .section-rule { font-family: var(--font-serif); font-size: 1.1rem; margin: 1.4rem 0 0.7rem; padding-bottom: 0.3rem; border-bottom: 2px solid var(--np-ink); }
+
+/* ইভেন্ট */
+.app-shell .events-grid, .app-shell .classifieds-grid, .app-shell .podcast-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 1.2rem; }
+.app-shell .event-card, .app-shell .classified-card, .app-shell .podcast-card, .app-shell .live-event-item, .app-shell .live-event-header,
+.app-shell .podcast-header, .app-shell .episode-item, .app-shell .factcheck-card, .app-shell .event-detail, .app-shell .classified-detail,
+.app-shell .live-update-item, .app-shell .buy-ticket-form, .app-shell .ticket-card, .app-shell .live-update-form {
+  background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-radius: 0; box-shadow: none;
+}
+.app-shell .event-card, .app-shell .classified-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 1.1rem 1.2rem; border-top: 3px solid var(--np-ink); }
+.app-shell .event-card h3, .app-shell .classified-card h3, .app-shell .podcast-card h3 { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.5; margin: 0 0 0.2rem; overflow-wrap: anywhere; }
+.app-shell .event-time { color: var(--np-red); font-size: 0.85rem; font-weight: 600; margin: 0; }
+.app-shell .event-venue, .app-shell .classified-location { color: #777; font-size: 0.88rem; margin: 0; }
+.app-shell .event-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: auto; padding-top: 0.8rem; }
+.app-shell .event-price-range { font-weight: 700; margin: 0; }
+.app-shell .event-card-more { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.8rem; border: 1px solid #bdb8a8; font-size: 0.88rem; }
+.app-shell .event-card:hover .event-card-more { background: var(--np-ink); color: #fff; border-color: var(--np-ink); }
+.app-shell .badge-virtual { border-radius: 0; background: #ececec; color: #444; align-self: flex-start; }
+.app-shell .event-detail, .app-shell .classified-detail { max-width: 760px; padding: 1.4rem; }
+.app-shell .event-detail h1, .app-shell .classified-detail h1, .app-shell .live-event-header h1, .app-shell .podcast-header h1 { font-family: var(--font-serif); font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.4; margin: 0 0 0.4rem; overflow-wrap: anywhere; }
+.app-shell .event-meta { gap: 0.3rem; }
+.app-shell .ticket-tiers { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+.app-shell .ticket-tier-card { border: 1px solid var(--np-rule); border-radius: 0; min-height: 88px; font: inherit; }
+.app-shell .ticket-tier-card:hover:not(:disabled) { border-color: var(--np-ink); }
+.app-shell .tier-selected { border: 2px solid var(--np-red); background: var(--color-surface, #fff); box-shadow: inset 0 -4px 0 var(--np-red); }
+.app-shell .tier-price { font-family: var(--font-serif); font-weight: 700; }
+.app-shell .buy-ticket-form { max-width: none; background: var(--color-surface-page, #faf8f2); }
+.app-shell .buy-ticket-form input { min-height: 44px; border: 1px solid #bdb8a8; border-radius: 0; font: inherit; }
+.app-shell .ticket-number-large { color: var(--np-red); overflow-wrap: anywhere; }
+.app-shell .ticket-confirmation h2 { font-family: var(--font-serif); border: 0; }
+
+/* পডকাস্ট */
+.app-shell .podcast-card { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; border-top: 3px solid var(--np-ink); }
+.app-shell .podcast-card .podcast-icon { height: 150px; display: grid; place-items: center; background: #e9e5d8; font-size: 3rem; color: #8a8575; }
+.app-shell .podcast-card h3, .app-shell .podcast-card p { padding: 0 1.1rem; }
+.app-shell .podcast-card h3 { margin-top: 0.8rem; }
+.app-shell .podcast-card p { color: #666; font-size: 0.9rem; margin: 0 0 1rem; }
+.app-shell .podcast-header { gap: 1.2rem; padding: 0; overflow: hidden; align-items: stretch; border-top: 3px solid var(--np-ink); }
+.app-shell .podcast-header > div:last-child { padding: 1.1rem 1.2rem 1.1rem 0; min-width: 0; }
+.app-shell .podcast-icon-large { flex: 0 0 180px; display: grid; place-items: center; background: #e9e5d8; font-size: 4rem; color: #8a8575; }
+.app-shell .episodes-list { gap: 0; background: var(--color-surface, #fff); border: 1px solid var(--np-rule); padding: 0 1rem; }
+.app-shell .episode-item { border: 0; border-top: 1px solid var(--np-rule-soft); padding: 0.9rem 0; align-items: center; background: transparent; }
+.app-shell .episode-item:first-child { border-top: 0; }
+.app-shell .episode-number { flex: 0 0 44px; height: 44px; min-width: 0; border-radius: 50%; background: var(--np-ink); color: #fff; display: grid; place-items: center; font-size: 0.85rem; }
+.app-shell .episode-number:empty { background: #bdb8a8; }
+.app-shell .episode-info { min-width: 0; }
+.app-shell .episode-info h4 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.app-shell .episode-info p { margin: 0.1rem 0; color: #666; font-size: 0.88rem; }
+
+/* লাইভ */
+.app-shell .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--np-red); margin-right: 0.4rem; animation: pulse 1.5s infinite; }
+.app-shell .live-indicator, .app-shell .live-indicator-large { display: inline-flex; align-items: center; color: var(--np-red); font-weight: 700; animation: none; }
+.app-shell .live-event-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; padding: 1rem 1.2rem; border-left: 4px solid var(--np-rule); }
+.app-shell .live-event-item:has(.live-indicator) { border-left-color: var(--np-red); }
+.app-shell .live-event-item h3 { flex: 1 1 260px; margin: 0; font-family: var(--font-serif); font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+.app-shell .live-event-detail { max-width: 1000px; }
+.app-shell .live-event-header { border-top: 4px solid var(--np-ink); padding: 1.1rem 1.2rem; }
+.app-shell .live-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.2rem; align-items: start; }
+.app-shell .live-updates-feed { gap: 0; background: var(--color-surface, #fff); border: 1px solid var(--np-rule); padding: 0 1.1rem; }
+.app-shell .live-update-item { display: flex; gap: 1rem; border: 0; border-top: 1px solid var(--np-rule-soft); padding: 0.95rem 0; background: transparent; }
+.app-shell .live-update-item:first-child { border-top: 0; }
+.app-shell .update-time { flex: 0 0 64px; color: var(--np-red); font-weight: 600; font-size: 0.85rem; padding-top: 0.15rem; }
+.app-shell .update-body { flex: 1; min-width: 0; border-left: 3px solid var(--np-rule); padding-left: 0.9rem; }
+.app-shell .update-breaking .update-body { border-left-color: var(--np-red); }
+.app-shell .update-body p { margin: 0 0 0.3rem; overflow-wrap: anywhere; }
+.app-shell .badge-breaking { display: inline-block; background: #f7e6e6; color: var(--np-red); font-size: 0.75rem; font-weight: 700; padding: 1px 9px; }
+.app-shell .live-pinned { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); padding: 0.2rem 1.1rem 1rem; position: sticky; top: 1rem; }
+.app-shell .live-pinned h3 { font-family: var(--font-serif); font-size: 1.05rem; margin: 0.8rem 0; padding-bottom: 0.4rem; border-bottom: 2px solid var(--np-ink); }
+.app-shell .live-pinned p { margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.app-shell .no-updates { padding: 1.2rem 0; }
+
+/* ক্লাসিফাইড */
+.app-shell .filter-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
+.app-shell .filter-tab { flex: 0 0 auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid #bdb8a8; background: var(--color-surface, #fff); border-radius: 0; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.app-shell .filter-tab-active { background: var(--np-ink); color: #fff; border-color: var(--np-ink); }
+.app-shell .classified-price, .app-shell .classified-price-large { font-family: var(--font-serif); font-weight: 700; color: var(--np-red); margin: 0.2rem 0; }
+.app-shell .classified-description { white-space: pre-line; overflow-wrap: anywhere; }
+.app-shell .classified-meta { flex-wrap: wrap; border-top: 1px solid var(--np-rule-soft); }
+
+/* ফ্যাক্ট-চেক: রায়ের রঙ বাঁ পাশের দাগে */
+.app-shell .factchecks-list { gap: 0.9rem; }
+.app-shell .factcheck-card { padding: 1.1rem 1.2rem; border-left: 5px solid #bdb8a8; }
+.app-shell .factcheck-card h3 { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.5; margin: 0.3rem 0; overflow-wrap: anywhere; }
+.app-shell .factcheck-card p { margin: 0.3rem 0; overflow-wrap: anywhere; }
+.app-shell .rating-badge { border-radius: 0; }
+.app-shell .rating-true, .app-shell .rating-mostly_true { border-left-color: #1e6e49; }
+.app-shell .rating-half_true { border-left-color: #c28a1a; }
+.app-shell .rating-false, .app-shell .rating-mostly_false, .app-shell .rating-misleading { border-left-color: var(--np-red); }
+
+/* প্ল্যান ও চেকআউট */
+.app-shell .plan-card { display: flex; flex-direction: column; }
+.app-shell .plan-card h3 { font-family: var(--font-serif); margin: 0 0 0.3rem; }
+.app-shell .plan-price { font-size: 1.9rem; margin: 0; }
+.app-shell .plan-features { flex: 1; }
+.app-shell .plan-card .btn-primary { width: 100%; }
+.app-shell .plan-card-active { border: 2px solid var(--np-red); }
+.app-shell .status-active { color: #1e6e49; }
+.app-shell .status-cancelled { color: var(--np-red); }
+.app-shell .info-banner { background: #e6f6ee; color: #1e6e49; border: 1px solid #b9e0cc; padding: 0.6rem 0.9rem; margin: 0.8rem 0; }
+
+@media (max-width: 899px) {
+  .app-shell .live-layout { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .live-pinned { position: static; order: -1; }
+}
+@media (max-width: 699px) {
+  .app-shell .podcast-header { flex-direction: column; gap: 0; }
+  .app-shell .podcast-icon-large { flex: none; height: 160px; }
+  .app-shell .podcast-header > div:last-child { padding: 1rem; }
+  .app-shell .update-time { flex-basis: 52px; }
+  .app-shell .live-updates-feed { padding: 0 0.8rem; }
+  .app-shell .event-detail, .app-shell .classified-detail { padding: 1rem; }
+  .app-shell .buy-ticket-form .btn-primary, .app-shell .checkout-page .btn-danger { width: 100%; }
+}
+
+/* ===== পেজের ধরন ৭: লগইন/রেজিস্টার, সার্চ ===== */
+.app-shell .auth-split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 3rem; align-items: center; max-width: 980px; margin: 2rem auto; }
+.app-shell .auth-split .auth-form-container { margin: 0; max-width: none; }
+.app-shell .auth-pitch h2 { font-family: var(--font-serif); font-size: 2rem; margin: 0 0 .6rem; }
+.app-shell .auth-pitch p { color: #444; margin: 0 0 1rem; }
+.app-shell .auth-pitch ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--np-ink); }
+.app-shell .auth-pitch li { padding: .6rem 0 .6rem 1.6rem; border-bottom: 1px solid var(--np-rule-soft); position: relative; }
+.app-shell .auth-pitch li::before { content: "✓"; position: absolute; left: 0; color: var(--np-red); font-weight: 700; }
+.app-shell .auth-form-container .auth-sub { text-align: center; color: #666; margin: -.8rem 0 1.2rem; font-size: .9rem; }
+.app-shell .auth-form-container .auth-foot { text-align: center; margin: 1rem 0 0; }
+.app-shell .search-page .search-form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.app-shell .search-page .search-form input { flex: 1; min-width: 0; border: 1px solid var(--np-rule); border-radius: 0; padding: .7rem .9rem; font: inherit; background: var(--color-surface, #fff); }
+.app-shell .search-page .search-result-count { border-bottom: 1px solid var(--np-rule); padding-bottom: .5rem; color: #555; }
+@media (max-width: 799px) { .app-shell .auth-split { grid-template-columns: 1fr; margin: 1rem auto; } .app-shell .auth-pitch { display: none; } }
+.app-shell .tip-steps { margin-top: 1.2rem; border-top: 2px solid var(--np-ink); padding-top: .8rem; }
+.app-shell .tip-steps .tip-current { font-weight: 700; margin: 0 0 .8rem; }
+.app-shell .tip-steps ol { list-style: none; margin: 0; padding: 0; }
+.app-shell .tip-steps li { display: flex; align-items: center; gap: .7rem; padding: .45rem 0; color: #888; }
+.app-shell .tip-steps li span { width: 22px; height: 22px; border: 1px solid var(--np-rule); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.app-shell .tip-steps li.is-done { color: var(--np-ink); }
+.app-shell .tip-steps li.is-done span { background: #1f7a4a; border-color: #1f7a4a; color: #fff; }
+.app-shell .cms-page { max-width: 720px; margin: 1.5rem auto; }
+.app-shell .cms-page h1 { font-family: var(--font-serif); border-bottom: 3px double var(--np-ink); padding-bottom: .5rem; }
+.app-shell .cms-page-body p { line-height: 1.9; font-size: 1.05rem; }
+.app-shell .cms-page-body h3 { font-family: var(--font-serif); border-bottom: 1px solid var(--np-rule); padding-bottom: .3rem; margin-top: 1.8rem; }
+.app-shell .puzzle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.app-shell .puzzle-card { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-top: 3px solid var(--np-ink); padding: 1rem; display: flex; flex-direction: column; gap: .5rem; text-decoration: none; color: inherit; }
+.app-shell .puzzle-card:hover { border-top-color: var(--np-red); }
+.app-shell .puzzle-card h3 { margin: 0; font-family: var(--font-serif); }
+.app-shell .bookmark-item { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); padding: .8rem 1rem; display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+
+/* ===== সংরক্ষিত, নোটিফিকেশন কেন্দ্র, প্লেয়ার, কভার ছবি ===== */
+.app-shell .bm-tabs { display: flex; gap: .5rem; overflow-x: auto; margin: 0 0 1rem; padding-bottom: 2px; }
+.app-shell .bm-tab { flex: none; border: 1px solid var(--np-rule); background: var(--color-surface, #fff); padding: .45rem .9rem; font: inherit; font-size: .9rem; cursor: pointer; }
+.app-shell .bm-tab.is-on { background: var(--np-ink); color: #fff; border-color: var(--np-ink); }
+.app-shell .bm-list { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); }
+.app-shell .bm-item { display: flex; gap: 1rem; padding: .9rem 1rem; border-top: 1px solid var(--np-rule-soft); align-items: flex-start; }
+.app-shell .bm-item:first-child { border-top: 0; }
+.app-shell .bm-thumb { width: 96px; height: 64px; object-fit: cover; flex: none; background: #e9e5d8; }
+.app-shell .bm-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.app-shell .bm-kicker { color: var(--np-red); font-weight: 600; }
+.app-shell .bm-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; color: var(--np-ink); text-decoration: none; line-height: 1.5; }
+.app-shell a.bm-title:hover { color: var(--np-red); }
+.app-shell .bm-meta { color: #777; }
+.app-shell .bm-note { margin: .3rem 0 0; color: #444; font-size: .9rem; }
+.app-shell .bm-remove { border: 1px solid var(--np-rule); background: var(--color-surface, #fff); width: 34px; height: 34px; cursor: pointer; flex: none; }
+.app-shell .bm-remove:hover { border-color: var(--np-red); color: var(--np-red); }
+@media (max-width: 599px) { .app-shell .bm-thumb { width: 72px; height: 54px; } }
+
+.app-shell .notif-page { max-width: 760px; margin: 0 auto; }
+.app-shell .notif-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.app-shell .notif-list { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); margin-top: .8rem; }
+.app-shell .notif-row { display: flex; gap: .8rem; padding: .85rem 1rem; border-top: 1px solid var(--np-rule-soft); cursor: pointer; align-items: flex-start; background: var(--color-surface, #fff); width: 100%; text-align: left; font: inherit; border-left: 0; border-right: 0; border-bottom: 0; }
+.app-shell .notif-row:first-child { border-top: 0; }
+.app-shell .notif-row.is-unread { background: #fffdf6; }
+.app-shell .notif-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--np-red); margin-top: .5rem; flex: none; visibility: hidden; }
+.app-shell .is-unread .notif-dot { visibility: visible; }
+.app-shell .notif-row small { color: #777; display: block; }
+
+.app-shell .ep-player { background: var(--color-surface, #fff); border: 1px solid var(--np-rule); border-top: 3px solid var(--np-ink); padding: 1rem; margin-bottom: 1.2rem; }
+.app-shell .ep-player-top { display: flex; gap: 1rem; align-items: center; }
+.app-shell .ep-cover { width: 88px; height: 88px; object-fit: cover; background: #e9e5d8; flex: none; display: grid; place-items: center; font-size: 2rem; }
+.app-shell .ep-player audio { width: 100%; margin-top: .8rem; }
+.app-shell .ep-play { border: 0; background: var(--np-red); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; flex: none; }
+.app-shell .episode-item.is-current { background: #fffdf6; }
+.app-shell .episode-item .ep-play-sm { margin-left: auto; }
+
+.app-shell .cover-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #e9e5d8; }
+.app-shell .cover-field { border: 2px dashed var(--np-rule); background: var(--color-surface-page, #fbfaf6); padding: .9rem; text-align: center; }
+.app-shell .cover-field img { width: 100%; max-height: 180px; object-fit: cover; margin-bottom: .6rem; display: block; }
+.app-shell .cover-field small { display: block; color: #777; margin-top: .3rem; }
+.app-shell .ep-soon { margin-left: auto; font-size: .8rem; color: #888; }
+.app-shell .podcast-header .ep-cover { width: 96px; height: 96px; }

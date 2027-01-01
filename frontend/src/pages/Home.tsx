@@ -1,12 +1,11 @@
-import { Link } from "react-router-dom";
-
+import BreakingTicker from "@/components/layout/BreakingTicker";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import TrendingWidget from "@/components/common/TrendingWidget";
 import CategorySection, { type SectionVariant } from "@/components/home/CategorySection";
 import HomeLead from "@/components/home/HomeLead";
 import LatestList from "@/components/home/LatestList";
-import { StoryCard } from "@/components/home/StoryCards";
+import { StoryCard, StoryText } from "@/components/home/StoryCards";
 import { useArticles } from "@/hooks/useArticles";
 import { useAllCategoriesTree } from "@/hooks/useTaxonomy";
 import "@/pages/home.css";
@@ -14,7 +13,7 @@ import "@/pages/home.css";
 const VARIANTS: SectionVariant[] = ["feature-left", "grid", "feature-right"];
 
 export default function HomePage() {
-  const { data: articles, isLoading, isError } = useArticles(undefined, 14);
+  const { data: articles, isLoading, isError } = useArticles(undefined, 24);
   const { data: categories } = useAllCategoriesTree();
 
   if (isLoading) return <Loading />;
@@ -24,11 +23,13 @@ export default function HomePage() {
   }
 
   const [lead, ...rest] = articles;
-  const subLeads = rest.slice(0, 3);
-  const latest = rest.slice(3, 11);
-  const breaking = articles.filter((a) => a.is_breaking).slice(0, 3);
-  // লিড ও সাব-লিডের নিউজ নিচের সেকশনে আবার আসবে না
-  const excludeIds = [lead.id, ...subLeads.map((a) => a.id)];
+  const leftStories = rest.slice(0, 3);
+  const midStories = rest.slice(3, 5);
+  // "সর্বশেষ" = সবচেয়ে নতুন ৮টা (API আগেই published_at অনুযায়ী নতুন-আগে সাজায়); ফ্রন্ট পেজের খবরের সাথে মিললেও সমস্যা নেই
+  const latest = articles.slice(0, 8);
+  const breaking = articles.filter((a) => a.is_breaking).slice(0, 6);
+  // ফ্রন্ট পেজে দেখানো নিউজ নিচের সেকশনে আবার আসবে না
+  const excludeIds = [lead.id, ...leftStories.map((a) => a.id), ...midStories.map((a) => a.id)];
 
   const sections = (categories ?? [])
     .filter((c) => c.show_on_homepage)
@@ -36,31 +37,34 @@ export default function HomePage() {
 
   return (
     <div className="hp-page">
-      {breaking.length > 0 && (
-        <div className="hp-breaking">
-          <span className="hp-breaking-label">ব্রেকিং</span>
-          <div className="hp-breaking-items">
-            {breaking.map((a) => (
-              <Link key={a.id} to={`/articles/${a.slug}`}>
-                {a.headline}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      <BreakingTicker items={breaking} />
 
-      <div className="hp-layout">
-        <div className="hp-main">
+      <div className="np-front">
+        <section className="np-col np-col-left" aria-label="আরও প্রধান খবর">
+          {leftStories.map((article) => (
+            <StoryText key={article.id} article={article} />
+          ))}
+        </section>
+
+        <section className="np-col np-col-center" aria-label="প্রধান খবর">
           <HomeLead article={lead} />
-
-          {subLeads.length > 0 && (
-            <div className="hp-subleads">
-              {subLeads.map((article) => (
+          {midStories.length > 0 && (
+            <div className="np-mid">
+              {midStories.map((article) => (
                 <StoryCard key={article.id} article={article} />
               ))}
             </div>
           )}
+        </section>
 
+        <div className="np-col np-col-right">
+          <LatestList articles={latest} />
+          <TrendingWidget />
+        </div>
+      </div>
+
+      <div className="hp-layout hp-layout-full">
+        <div className="hp-main">
           {sections.length > 0 ? (
             sections.map((category, index) => (
               <CategorySection
@@ -78,17 +82,12 @@ export default function HomePage() {
                 <h2 className="hp-section-title">আরও খবর</h2>
               </header>
               <div className="hp-grid">
-                {rest.slice(3).map((article) => (
+                {rest.slice(13).map((article) => (
                   <StoryCard key={article.id} article={article} />
                 ))}
               </div>
             </section>
           )}
-        </div>
-
-        <div className="hp-sidebar">
-          <LatestList articles={latest} />
-          <TrendingWidget />
         </div>
       </div>
     </div>

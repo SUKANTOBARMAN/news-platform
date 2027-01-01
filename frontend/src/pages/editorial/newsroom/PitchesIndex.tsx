@@ -4,7 +4,9 @@ import "@/pages/editorial/newsroom.css"
 
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
-//import { useCurrentUser } from "@/hooks/useAuth";useDesks,
+import { useCurrentUser } from "@/hooks/useAuth";
+import { useConfirm, useToast } from "@/components/common/UiFeedback";
+import { useWorkspaceActions } from "@/hooks/useWorkspace";
 import { useCreateAssignment, usePitches, useReviewPitch } from "@/hooks/useNewsroom";
 import { formatDateTime } from "@/lib/utils";
 import { useAllUsers } from "@/hooks/admin/useUsersAdmin";
@@ -14,7 +16,14 @@ const STATUS_FILTERS = ["", "pending", "approved", "rejected", "assigned"];
 export default function PitchesIndexPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const { data: pitches, isLoading, isError } = usePitches(statusFilter || undefined);
- // const { data: currentUser } = useCurrentUser();
+  const { data: currentUser } = useCurrentUser();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const actions = useWorkspaceActions();
+  const [editId, setEditId] = useState<number | null>(null);
+  const [eHead, setEHead] = useState("");
+  const [eText, setEText] = useState("");
+  const isDesk = !!currentUser?.roles?.some((r: { name: string }) => ["super_admin", "editor_in_chief", "section_editor", "copy_editor"].includes(r.name));
   const reviewMutation = useReviewPitch();
   const assignMutation = useCreateAssignment();
     const { data: allUsers } = useAllUsers();
@@ -53,6 +62,14 @@ export default function PitchesIndexPage() {
     );
   }
 
+  async function onDelete(id: number) {
+    if (!(await confirm({ title: "পিচ মুছবেন?", message: "এটি আর ফেরানো যাবে না।", confirmLabel: "মুছুন" }))) return;
+    actions.deletePitch.mutate(id, { onSuccess: () => toast.success("মুছে ফেলা হয়েছে"), onError: () => toast.error("মোছা যায়নি") });
+  }
+  function onSaveEdit(id: number) {
+    actions.updatePitch.mutate({ id, payload: { headline_draft: eHead, pitch_text: eText } }, { onSuccess: () => { toast.success("হালনাগাদ হয়েছে"); setEditId(null); }, onError: () => toast.error("সংরক্ষণ করা যায়নি") });
+  }
+
   if (isLoading) return <Loading />;
   if (isError) return <ErrorMessage />;
 
@@ -86,11 +103,32 @@ export default function PitchesIndexPage() {
                 {pitch.status}
               </span>
             </div>
-            <p>{pitch.pitch_text}</p>
+            {editId === pitch.id ? (
+              <div className="assign-form">
+                <input value={eHead} onChange={(e) => setEHead(e.target.value)} aria-label="শিরোনাম" />
+                <textarea rows={4} value={eText} onChange={(e) => setEText(e.target.value)} aria-label="পিচ" />
+                <button className="btn-primary" onClick={() => onSaveEdit(pitch.id)} disabled={actions.updatePitch.isPending}>সংরক্ষণ</button>
+                <button className="btn-secondary" onClick={() => setEditId(null)}>বাতিল</button>
+              </div>
+            ) : (
+              <p>{pitch.pitch_text}</p>
+            )}
             {pitch.feedback && <p className="pitch-feedback">💬 {pitch.feedback}</p>}
             <span className="pitch-meta">{formatDateTime(pitch.created_at)}</span>
 
-            {pitch.status === "pending" && (
+            {pitch.pitched_by === currentUser?.id && editId !== pitch.id && ["pending", "withdrawn", "rejected"].includes(pitch.status) && (
+              <div className="pitch-actions">
+                {pitch.status === "pending" && (
+                  <>
+                    <button className="btn-secondary" onClick={() => { setEditId(pitch.id); setEHead(pitch.headline_draft); setEText(pitch.pitch_text); }}>সম্পাদনা</button>
+                    <button className="btn-secondary" onClick={() => actions.withdrawPitch.mutate(pitch.id, { onSuccess: () => toast.success("প্রত্যাহার করা হয়েছে") })}>প্রত্যাহার</button>
+                  </>
+                )}
+                <button className="btn-secondary" onClick={() => onDelete(pitch.id)}>মুছুন</button>
+              </div>
+            )}
+
+            {pitch.status === "pending" && isDesk && (
               <div className="pitch-actions">
                 <button
                   className="btn-primary"
@@ -109,7 +147,7 @@ export default function PitchesIndexPage() {
               </div>
             )}
 
-            {pitch.status === "approved" && (
+            {pitch.status === "approved" && isDesk && (
               <div className="pitch-actions">
                 {assigningPitchId === pitch.id ? (
                   <div className="assign-form">

@@ -56,6 +56,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { to: "/admin/tips", label: "গোপনীয় টিপ" },
       { to: "/admin/deletion-requests", label: "GDPR ডিলিশন" },
       { to: "/admin/data-exports", label: "GDPR এক্সপোর্ট" },
+      { to: "/admin/audit", label: "অডিট লগ ও রিসাইকেল বিন" },
       { to: "/admin/activity-logs", label: "অ্যাক্টিভিটি লগ" },
     ],
   },

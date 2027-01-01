@@ -33,6 +33,16 @@ class BookmarkCreate(BaseModel):
     note: str | None = None
 
 
+class BookmarkArticleOut(BaseModel):
+    """বুকমার্ক পেজে দেখানোর জন্য আর্টিকেলের সংক্ষিপ্ত তথ্য।"""
+    id: int
+    headline: str
+    slug: str
+    kicker: str | None = None
+    primary_category_id: int
+    featured_image_url: str | None = None
+
+
 class BookmarkOut(BaseModel):
     model_config = {"from_attributes": True}
     id: int
@@ -40,6 +50,7 @@ class BookmarkOut(BaseModel):
     folder_name: str
     note: str | None = None
     created_at: datetime
+    article: BookmarkArticleOut | None = None
 
 
 class FollowIn(BaseModel):
@@ -81,6 +92,7 @@ class PuzzleListOut(BaseModel):
     difficulty_level: str
     is_premium: bool
     estimated_minutes: int | None = None
+    is_active: bool = True
 
 
 class PuzzleQuestionPublicOut(BaseModel):
@@ -104,3 +116,17 @@ class PuzzleSessionOut(BaseModel):
     is_completed: bool
     score: int | None = None
     completed_at: datetime | None = None
+
+class PuzzleUpdate(BaseModel):
+    title: str | None = None
+    slug: str | None = None
+    type: str | None = None
+    questions: list[PuzzleQuestionIn] | None = None
+    difficulty_level: str | None = None
+    is_premium: bool | None = None
+    estimated_minutes: int | None = None
+    is_active: bool | None = None
+
+
+class CommentUpdate(BaseModel):
+    body: str

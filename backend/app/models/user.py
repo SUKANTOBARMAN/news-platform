@@ -43,6 +43,10 @@ class User(Base, TimestampMixin):
     phone: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_journalist: Mapped[bool] = mapped_column(default=False)
+    is_active: Mapped[bool] = mapped_column(default=True, server_default="1")
+    email_verified_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    # এর আগে ইস্যু হওয়া সব access token বাতিল (পাসওয়ার্ড বদল / সব ডিভাইস থেকে লগআউট)
+    tokens_valid_after: Mapped[datetime | None] = mapped_column(nullable=True)
     preferred_locale: Mapped[str] = mapped_column(String(10), default="bn")
     last_login_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
@@ -53,12 +57,20 @@ class User(Base, TimestampMixin):
         """
         উদাহরণ: user.has_permission("articles.publish")
         নিয়ম (ORM Guide অনুযায়ী): permission নাম resource.action প্যাটার্নে।
+        super_admin রোলধারী সব permission পায় (bypass)।
         """
         for role in self.roles:
+            if role.name == "super_admin":
+                return True
             for perm in role.permissions:
                 if perm.name == permission_name:
                     return True
         return False
+
+    @property
+    def is_staff(self) -> bool:
+        """সম্পাদকীয় স্টাফ কি না — রোল/পারমিশন থেকে (is_journalist ফ্ল্যাগ থেকে নয়)।"""
+        return self.has_permission("editorial.access")
 
 
 class UserDevice(Base, TimestampMixin):
@@ -121,3 +133,34 @@ class Permission(Base, TimestampMixin):
     roles: Mapped[list["Role"]] = relationship(
         secondary=role_permissions, back_populates="permissions"
     )
+
+class RefreshToken(Base):
+    """দীর্ঘমেয়াদি রিফ্রেশ টোকেন (শুধু SHA-256 হ্যাশ রাখা হয়)। প্রতিবার ব্যবহারে ঘুরে নতুন হয়;
+    একই family-র বাতিল টোকেন আবার এলে (চুরির সংকেত) পুরো family বাতিল।"""
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    family_id: Mapped[str] = mapped_column(String(36), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    device_label: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column()
+    last_used_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    expires_at: Mapped[datetime] = mapped_column()
+    revoked_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+
+class AuthToken(Base):
+    """এক-বার-ব্যবহারযোগ্য লিংক-টোকেন: পাসওয়ার্ড রিসেট ও ইমেইল যাচাই (শুধু হ্যাশ রাখা হয়)।"""
+
+    __tablename__ = "auth_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(30))  # password_reset | email_verify
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column()
+    used_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    created_at: Mapped[datetime] = mapped_column()

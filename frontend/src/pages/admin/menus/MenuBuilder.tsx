@@ -2,6 +2,7 @@ import { useState } from "react";
 import "@/pages/admin/adminExtras.css"
 // import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
+import { useToast } from "@/components/common/UiFeedback";
 import { useAddMenuItem, useCreateMenu } from "@/hooks/admin/useSettingsAdmin";
 import { useMenu } from "@/hooks/useSettings";
 
@@ -11,6 +12,7 @@ export default function MenuBuilderPage() {
   const { data: menu, isLoading, isError, refetch } = useMenu(MENU_SLUG);
   const createMenuMutation = useCreateMenu();
   const addItemMutation = useAddMenuItem(menu?.id ?? 0, MENU_SLUG);
+  const toast = useToast();
 
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
@@ -30,7 +32,9 @@ export default function MenuBuilderPage() {
         onSuccess: () => {
           setLabel("");
           setUrl("");
+          toast.success("মেনু আইটেম যোগ হয়েছে");
         },
+        onError: () => toast.error("যোগ করা যায়নি"),
       },
     );
   }
@@ -54,9 +58,10 @@ export default function MenuBuilderPage() {
       <h2>ফুটার মেনু</h2>
 
       <div className="menu-items-list">
-        {menu.items.map((item) => (
+        {menu.items.map((item, i) => (
           <div key={item.id} className="menu-item-row">
-            <span>{item.label}</span>
+            <span className="menu-item-num">{i + 1}</span>
+            <span className="menu-item-label">{item.label}</span>
             <code>{item.url}</code>
           </div>
         ))}

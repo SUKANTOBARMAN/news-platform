@@ -180,3 +180,9 @@ class OfflineDownloadOut(BaseModel):
     podcast_episode_id: int | None = None
     expires_at: datetime | None = None
     created_at: datetime
+
+class WebhookUpdate(BaseModel):
+    name: str | None = None
+    target_url: str | None = None
+    event_type: str | None = None
+    is_active: bool | None = None

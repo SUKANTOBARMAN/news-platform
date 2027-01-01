@@ -583,3 +583,92 @@
 .cat-path-sep {
   color: var(--color-text-faint);
 }
+/* ══════════ এডিটর পুনর্বিন্যাস: স্টিকি টুলবার, ট্যাব-সাইডবার, প্রিভিউ, ফোকাস ══════════ */
+.article-workspace .workspace-header-bar { padding: 0.5rem 1rem; margin-bottom: 0.75rem; gap: 0.75rem; }
+.ws-view-toggles { display: flex; gap: 0.4rem; margin-right: auto; margin-left: 0.5rem; }
+.ws-toggle { border: 1px solid var(--color-border-strong, #bdb8a8); background: transparent; color: var(--color-ink, #111); font: inherit; font-size: 0.82rem; padding: 0.3rem 0.7rem; cursor: pointer; border-radius: 2px; min-height: 32px; }
+.ws-toggle:hover { background: var(--color-surface-sunken, #f2efe6); }
+.ws-toggle.is-on { background: #111; color: #fff; border-color: #111; }
+
+/* টুলবার স্ক্রলে আটকে থাকবে (overflow:hidden থাকলে sticky কাজ করে না, তাই clip) */
+.article-workspace .rich-text-editor { overflow: clip; }
+.article-workspace .rich-text-editor .fixed-toolbar { position: sticky; top: 3.9rem; z-index: 20; }
+.article-workspace .rte-section { overflow: visible; }
+
+.ws-tabs { display: flex; border-bottom: 2px solid #111; background: var(--color-surface, #fff); position: sticky; top: 3.9rem; z-index: 10; }
+.ws-tab { flex: 1; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: 0.85rem; padding: 0.65rem 0.4rem; cursor: pointer; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; min-height: 44px; }
+.ws-tab:hover { color: #111; }
+.ws-tab.is-active { color: #111; border-bottom-color: #a4161a; }
+.ws-tabpanel { display: flex; flex-direction: column; gap: 1rem; }
+.ws-tabpanel[hidden] { display: none; }
+
+/* প্রিভিউ: পাঠক যেভাবে দেখবে */
+.rich-text-editor.is-preview { border: 0; box-shadow: none; background: transparent; }
+.rich-text-editor.is-preview .editor-content-area { max-width: 680px; margin: 0 auto; padding: 1rem 0 2rem; }
+.rich-text-editor.is-preview .ProseMirror { font-size: 1.2rem; line-height: 1.95; cursor: default; }
+.rich-text-editor.is-preview .editor-footer { display: none; }
+
+/* ফোকাস মোড: সাইডবার লুকিয়ে লেখা মাঝখানে */
+.article-workspace.is-focus .workspace-sidebar-column { display: none; }
+.article-workspace.is-focus .workspace-content-column { max-width: 800px; margin: 0 auto; }
+.article-workspace.is-focus .rich-text-editor-layout { flex-direction: column; }
+.article-workspace.is-focus .editorial-comments-sidebar, .article-workspace.is-focus .table-of-contents { display: none; }
+
+@media (max-width: 900px) {
+  .article-workspace .rich-text-editor .fixed-toolbar { top: 54px; }
+  .ws-tabs { position: static; }
+  .ws-view-toggles { margin-left: 0; }
+}
+.ws-tabpanel .cat-step-num { display: none; }
+.rich-text-editor.is-preview .editor-content-area { padding: 1.25rem 1.5rem 2rem; }
+@media (max-width: 900px) {
+  /* টুলবার পাশে স্ক্রল হয় — ডানে ফেড দিয়ে বোঝানো */
+  .article-workspace .toolbar-scroll { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+}
+
+.publish-checklist .checklist-list{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.publish-checklist .checklist-item{font-size:.85rem;padding:.4rem .6rem;border-radius:6px;background:#f7f4ee}
+.publish-checklist .checklist-item.is-error{background:#fdecea;color:#8a1c1c}
+.publish-checklist .checklist-item.is-warn{background:#fff6e0;color:#7a5200}
+.publish-checklist .checklist-ok{color:#2f7d4f;font-weight:600}
+
+.ai-panel .ai-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+.ai-panel .ai-actions button,.ai-items button{font-size:.78rem;padding:.2rem .55rem;border:1px solid #c9c3b4;border-radius:6px;background:#faf8f2;cursor:pointer}
+.ai-result pre{white-space:pre-wrap;font:inherit;font-size:.88rem;background:#f7f4ee;border-radius:8px;padding:.6rem;margin:.4rem 0}
+.ai-items{list-style:none;padding:0;display:grid;gap:.35rem}
+.ai-items li{display:flex;gap:.4rem;align-items:center}.ai-items li span{flex:1;font-size:.88rem}
+
+.ws-holder{display:flex;flex-direction:column;gap:.1rem;min-width:0;flex:1}
+.ws-desk{font-size:.72rem;color:#6b6656;text-transform:none}
+.desk-picker{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:#5a5646}
+
+/* রিভিশন তুলনা (অনুচ্ছেদ-ভিত্তিক) */
+.diff-against{display:flex;align-items:center;gap:.5rem;font-size:.78rem;margin:.5rem 0}
+.diff-against select{flex:1;min-width:0;font:inherit;padding:.25rem}
+.diff-stats{font-size:.8rem;margin:0 0 .6rem}
+.diff-doc{background:#fff;border-radius:var(--radius-sm);padding:.4rem;max-height:340px;overflow:auto;font-size:.85rem;line-height:1.65}
+.diff-line{margin:0;padding:.2rem .4rem .2rem 1.5rem;position:relative;border-radius:4px}
+.diff-sign{position:absolute;left:.4rem;font-weight:700}
+.diff-line-added{background:var(--color-success-bg)}.diff-line-removed{background:var(--color-danger-bg);text-decoration:line-through;color:#721c24}
+.diff-line-changed{background:#fffaf0}
+.diff-skip{margin:.2rem 0;text-align:center;font-size:.72rem;color:var(--color-text-faint)}
+
+/* শিরোনাম বিশ্লেষণ */
+.hl-lab{margin:-.2rem 0 .6rem}
+.hl-toggle{background:none;border:0;cursor:pointer;font:inherit;font-size:.8rem;display:flex;align-items:center;gap:.5rem;padding:.2rem 0;color:var(--color-text-muted)}
+.hl-score{display:inline-grid;place-items:center;min-width:2rem;height:1.5rem;border-radius:999px;font-size:.78rem;font-weight:700;color:#fff}
+.hl-good{background:#2f9e5b}.hl-mid{background:#c77d00}.hl-bad{background:#c0392b}
+.hl-body{background:#fbfaf4;border:1px solid #e5e0d3;border-radius:8px;padding:.6rem .8rem;font-size:.82rem}
+.hl-tips{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.15rem}
+.hl-tip-good{color:#14612f}.hl-tip-warn{color:#8a5a00}.hl-tip-bad{color:#8a1c1c}
+.hl-sub{margin:.4rem 0;font-weight:700}
+.hl-table{width:100%;border-collapse:collapse}
+.hl-table td{padding:.3rem .25rem;border-top:1px solid #ece7d8;vertical-align:middle}
+.hl-table tr.is-best td{background:#effaf2}
+.hl-num{width:2.6rem}.hl-act{white-space:nowrap;text-align:right}
+.hl-act button{font:inherit;font-size:.72rem;border:1px solid #c9c3b4;background:#fff;border-radius:5px;padding:.1rem .4rem;margin-left:.25rem;cursor:pointer}
+.hl-tag{font-size:.68rem;background:#e4ecff;color:#1d3fa8;border-radius:4px;padding:0 .3rem;margin-left:.4rem}
+.hl-add{display:flex;gap:.4rem;margin-top:.5rem}
+.hl-add input{flex:1;min-width:0;border:1px solid #d9d4c7;border-radius:5px;padding:.3rem .45rem;font:inherit}
+.hl-add button{border:1px solid #c9c3b4;background:#fff;border-radius:5px;padding:.3rem .7rem;font:inherit;cursor:pointer}
+.hl-note{margin:.5rem 0 0;font-size:.72rem;color:var(--color-text-faint)}

@@ -4,11 +4,28 @@ import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import { useCancelSubscription, useMySubscription, useMyTransactions } from "@/hooks/useBilling";
 import { formatDate, formatPrice } from "@/lib/utils";
+import { useConfirm, useToast } from "@/components/common/UiFeedback";
 
 export default function CheckoutPage() {
   const { data: subscription, isLoading, isError } = useMySubscription();
   const { data: transactions } = useMyTransactions();
   const cancelMutation = useCancelSubscription();
+  const confirm = useConfirm();
+  const toast = useToast();
+
+  async function handleCancel() {
+    const ok = await confirm({
+      title: "সাবস্ক্রিপশন বাতিল করবেন?",
+      message: "বাতিল করলে মেয়াদ শেষে আর নবায়ন হবে না।",
+      confirmLabel: "বাতিল করুন",
+      cancelLabel: "থাকুক",
+    });
+    if (!ok) return;
+    cancelMutation.mutate(undefined, {
+      onSuccess: () => toast.success("সাবস্ক্রিপশন বাতিল হয়েছে"),
+      onError: () => toast.error("বাতিল করা যায়নি, আবার চেষ্টা করুন"),
+    });
+  }
 
   if (isLoading) return <Loading />;
 
@@ -34,7 +51,9 @@ export default function CheckoutPage() {
         </div>
         <div className="summary-row">
           <span>স্ট্যাটাস</span>
-          <strong className={`status-${subscription.status}`}>{subscription.status}</strong>
+          <strong className={`status-${subscription.status}`}>
+            {subscription.status === "active" ? "সক্রিয়" : subscription.status === "cancelled" ? "বাতিল" : subscription.status}
+          </strong>
         </div>
         <div className="summary-row">
           <span>দাম</span>
@@ -53,14 +72,13 @@ export default function CheckoutPage() {
       {subscription.status === "active" && (
         <button
           className="btn-danger"
-          onClick={() => cancelMutation.mutate()}
+          onClick={handleCancel}
           disabled={cancelMutation.isPending}
         >
           {cancelMutation.isPending ? "বাতিল হচ্ছে..." : "সাবস্ক্রিপশন বাতিল করো"}
         </button>
       )}
 
-      {cancelMutation.isSuccess && <p className="info-banner">সাবস্ক্রিপশন সফলভাবে বাতিল হয়েছে।</p>}
 
       <h3>পেমেন্ট হিস্ট্রি</h3>
       <table className="transactions-table">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import AuthShell from "@/components/common/AuthShell";
 import { useRegister } from "@/hooks/useAuth";
 
 export default function RegisterPage() {
@@ -22,8 +23,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-form-container">
-      <h2>রেজিস্ট্রেশন</h2>
+    <AuthShell title="নতুন অ্যাকাউন্ট" subtitle="কয়েক সেকেন্ডেই খুলে ফেলুন" footer={<>অ্যাকাউন্ট আছে? <Link to="/login">লগইন করুন</Link></>}>
       <form onSubmit={handleSubmit} className="auth-form">
         <label>
           প্রথম নাম
@@ -60,12 +60,9 @@ export default function RegisterPage() {
         )}
 
         <button type="submit" className="btn-primary" disabled={registerMutation.isPending}>
-          {registerMutation.isPending ? "রেজিস্ট্রেশন হচ্ছে..." : "রেজিস্ট্রেশন করো"}
+          {registerMutation.isPending ? "রেজিস্ট্রেশন হচ্ছে..." : "অ্যাকাউন্ট খুলুন"}
         </button>
       </form>
-      <p>
-        অ্যাকাউন্ট আছে? <Link to="/login">লগইন করো</Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

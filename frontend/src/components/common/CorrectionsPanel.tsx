@@ -1,5 +1,9 @@
 import { useState } from "react";
 
+import EditDrawer, { type EditField } from "@/components/admin/EditDrawer";
+import RowActions from "@/components/admin/RowActions";
+import { integrityManage } from "@/api/manage";
+import { useManageAction, useRefreshAfter } from "@/hooks/admin/useManage";
 import { useAddCorrection, useCorrections } from "@/hooks/useIntegrity";
 import { formatDateTime } from "@/lib/utils";
 
@@ -14,7 +18,18 @@ const CORRECTION_TYPES = [
   { value: "update", label: "আপডেট" },
 ];
 
+const FIELDS: EditField[] = [
+  { key: "correction_type", label: "ধরন", type: "select", options: CORRECTION_TYPES },
+  { key: "editor_note", label: "এডিটর নোট (পাঠক দেখবে)", type: "textarea" },
+  { key: "original_text", label: "আগের টেক্সট" },
+  { key: "corrected_text", label: "সংশোধিত টেক্সট" },
+  { key: "is_significant", label: "গুরুত্বপূর্ণ সংশোধনী", type: "checkbox" },
+];
+
 export default function CorrectionsPanel({ articleId }: CorrectionsPanelProps) {
+  const run = useManageAction();
+  const refresh = useRefreshAfter();
+  const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
   const { data: corrections } = useCorrections(articleId);
   const addMutation = useAddCorrection(articleId);
 
@@ -108,9 +123,27 @@ export default function CorrectionsPanel({ articleId }: CorrectionsPanelProps) {
             <span className="correction-type-label">{c.correction_type}</span>
             {c.editor_note && <p>{c.editor_note}</p>}
             <span className="correction-time">{formatDateTime(c.published_at)}</span>
+            <RowActions
+              onEdit={() => setEditing(c as unknown as Record<string, unknown>)}
+              menu={[
+                {
+                  label: "মুছুন",
+                  danger: true,
+                  onClick: () => run({ title: "সংশোধনী মুছবেন?", message: "পাঠকের কাছ থেকেও এই সংশোধনী সরে যাবে। স্বচ্ছতার স্বার্থে সাধারণত না মোছাই ভালো।", confirmLabel: "মুছুন", action: () => integrityManage.deleteCorrection(c.id), success: "সংশোধনী মোছা হয়েছে" }),
+                },
+              ]}
+            />
           </div>
         ))}
       </div>
+    <EditDrawer
+        open={editing !== null}
+        title="সংশোধনী সম্পাদনা"
+        fields={FIELDS}
+        initial={editing}
+        onSave={(v) => refresh(integrityManage.updateCorrection(Number(editing?.id), v))}
+        onClose={() => setEditing(null)}
+      />
     </div>
   );
 }

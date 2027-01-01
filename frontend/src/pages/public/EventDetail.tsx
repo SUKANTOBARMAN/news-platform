@@ -36,7 +36,7 @@ export default function EventDetailPage() {
     const attendee = buyMutation.data;
     return (
       <div className="ticket-confirmation">
-        <h2>🎉 টিকেট কনফার্ম হয়েছে!</h2>
+        <h2>টিকেট কনফার্ম হয়েছে</h2>
         <div className="ticket-card">
           <p className="ticket-number-large">{attendee.ticket_number}</p>
           <p>
@@ -59,10 +59,11 @@ export default function EventDetailPage() {
 
   return (
     <div className="event-detail">
+      {event.cover_image_url && <img className="cover-img" src={event.cover_image_url} alt="" />}
       <h1>{event.title}</h1>
       <div className="event-meta">
         <span>{formatDateTime(event.start_time)} — {formatDateTime(event.end_time)}</span>
-        {event.venue_name && <span>📍 {event.venue_name}</span>}
+        {event.venue_name && <span>{event.venue_name}</span>}
         {event.is_virtual && <span className="badge-virtual">ভার্চুয়াল ইভেন্ট</span>}
       </div>
 

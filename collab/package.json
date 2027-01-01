@@ -1,0 +1,14 @@
+{
+  "name": "news-platform-collab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "রিয়েল-টাইম সহ-সম্পাদনা সার্ভিস (Hocuspocus/Yjs)",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@hocuspocus/server": "^4.11.0",
+    "yjs": "^13.6.33",
+    "y-protocols": "^1.0.7"
+  }
+}

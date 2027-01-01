@@ -100,3 +100,5 @@
 }
 
 .ad-institution { margin: 6px 0 12px; }
+.article-hero-image img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.article-hero-image .img-credit { color: #777; font-size: .85em; }

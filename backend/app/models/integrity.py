@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import ForeignKey, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, SoftDeleteMixin
 
 
 class FactCheck(Base, TimestampMixin):
@@ -47,7 +47,7 @@ class ArticleCorrection(Base, TimestampMixin):
     published_at: Mapped[datetime] = mapped_column()
 
 
-class Event(Base, TimestampMixin):
+class Event(Base, TimestampMixin, SoftDeleteMixin):
     """টিকেটেড রিডার ইভেন্ট (সেমিনার, কনফারেন্স, অ্যাওয়ার্ড)।"""
 
     __tablename__ = "events"
@@ -61,6 +61,7 @@ class Event(Base, TimestampMixin):
     venue_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_virtual: Mapped[bool] = mapped_column(default=False)
     is_active: Mapped[bool] = mapped_column(default=True)
+    cover_image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     ticket_tiers: Mapped[list["TicketTier"]] = relationship(
         back_populates="event", cascade="all, delete-orphan"

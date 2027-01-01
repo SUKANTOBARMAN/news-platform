@@ -1,5 +1,6 @@
 import { formatPrice } from "@/lib/utils";
 import type { Plan } from "@/types";
+import { featureLabel } from "@/lib/labels";
 
 interface PlanCardProps {
   plan: Plan;
@@ -21,7 +22,7 @@ export default function PlanCard({ plan, onSubscribe, isSubscribing, isCurrentPl
 
       <ul className="plan-features">
         {plan.features.length > 0 ? (
-          plan.features.map((f) => <li key={f}>✓ {f.replace(/_/g, " ")}</li>)
+          plan.features.map((f) => <li key={f}>✓ {featureLabel(f)}</li>)
         ) : (
           <li>মৌলিক অ্যাক্সেস</li>
         )}

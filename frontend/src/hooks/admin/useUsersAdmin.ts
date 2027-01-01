@@ -47,3 +47,37 @@ export function useToggleJournalistStatus(userId: number) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "user", userId] }),
   });
 }
+
+import { activateUser, deactivateUser, suspendUser, updateUserAdmin } from "@/api/users";
+
+function useInvalidateUsers() {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ["admin", "users"] });
+    qc.invalidateQueries({ queryKey: ["admin", "user"] });
+  };
+}
+
+export function useUpdateUserAdmin() {
+  const inv = useInvalidateUsers();
+  return useMutation({
+    mutationFn: ({ userId, payload }: { userId: number; payload: Parameters<typeof updateUserAdmin>[1] }) =>
+      updateUserAdmin(userId, payload),
+    onSuccess: inv,
+  });
+}
+
+export function useSuspendUser() {
+  const inv = useInvalidateUsers();
+  return useMutation({ mutationFn: ({ userId, reason }: { userId: number; reason?: string }) => suspendUser(userId, reason), onSuccess: inv });
+}
+
+export function useActivateUser() {
+  const inv = useInvalidateUsers();
+  return useMutation({ mutationFn: (userId: number) => activateUser(userId), onSuccess: inv });
+}
+
+export function useDeactivateUser() {
+  const inv = useInvalidateUsers();
+  return useMutation({ mutationFn: (userId: number) => deactivateUser(userId), onSuccess: inv });
+}

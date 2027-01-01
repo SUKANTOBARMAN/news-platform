@@ -1,7 +1,8 @@
 /**
  * ছোট, পুনর্ব্যবহারযোগ্য হেল্পার ফাংশন।
  */
-export function formatDate(iso: string): string {
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso || Number.isNaN(new Date(iso).getTime())) return "—";
   return new Date(iso).toLocaleDateString("bn-BD", {
     year: "numeric",
     month: "long",
@@ -9,7 +10,8 @@ export function formatDate(iso: string): string {
   });
 }
 
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string | null | undefined): string {
+  if (!iso || Number.isNaN(new Date(iso).getTime())) return "—";
   return new Date(iso).toLocaleString("bn-BD", {
     year: "numeric",
     month: "short",

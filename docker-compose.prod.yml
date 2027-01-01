@@ -27,9 +27,18 @@ services:
     build:
       context: ./backend
       target: production
+      args:
+        INSTALL_WHISPER: ${INSTALL_WHISPER:-false}
     restart: always
     env_file:
       - ./backend/.env
+    environment:
+      TRANSCRIBE_PROVIDER: ${TRANSCRIBE_PROVIDER:-whisper}
+      TRANSCRIBE_WHISPER_MODEL: ${TRANSCRIBE_WHISPER_MODEL:-small}
+      COLLAB_ENABLED: ${COLLAB_ENABLED:-false}
+      COLLAB_SERVICE_TOKEN: ${COLLAB_SERVICE_TOKEN:-}
+    volumes:
+      - audio_data:/app/private_audio
     depends_on:
       db:
         condition: service_healthy
@@ -46,5 +55,20 @@ services:
     depends_on:
       - backend
 
+  # রিয়েল-টাইম সহ-সম্পাদনা (ঐচ্ছিক): docker compose --profile collab up -d
+  collab:
+    profiles: ["collab"]
+    build:
+      context: ./collab
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+      COLLAB_SERVICE_TOKEN: ${COLLAB_SERVICE_TOKEN:-}
+      COLLAB_MAX_WRITERS: "10"
+      ALLOWED_ORIGINS: ${COLLAB_ALLOWED_ORIGINS:-}
+    depends_on:
+      - backend
+
 volumes:
   db_data:
+  audio_data:

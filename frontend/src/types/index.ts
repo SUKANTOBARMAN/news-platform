@@ -15,6 +15,9 @@ export interface User {
   phone: string | null;
   is_journalist: boolean;
   preferred_locale: string;
+  is_active?: boolean;
+  email_verified_at?: string | null;
+  last_login_at?: string | null;
   created_at: string;
   roles: Role[];
 }
@@ -34,7 +37,48 @@ export interface LoginPayload {
 
 export interface TokenResponse {
   access_token: string;
+  refresh_token: string;
   token_type: string;
+  expires_in: number;
+}
+
+export interface SessionInfo {
+  family_id: string;
+  device_label: string | null;
+  ip_address: string | null;
+  created_at: string;
+  last_used_at: string | null;
+  is_current: boolean;
+}
+
+export interface AuditLogEntry {
+  id: number;
+  actor_id: number | null;
+  actor_name: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: number | null;
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  ip_address?: string | null;
+  created_at: string;
+}
+
+export interface AuditLogPage {
+  items: AuditLogEntry[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export interface TrashItem {
+  kind: string;
+  kind_label: string;
+  id: number;
+  title: string;
+  deleted_at: string;
+  deleted_by_name: string | null;
+  days_left: number;
 }
 
 export interface Category {
@@ -70,6 +114,8 @@ export interface ArticleBlock {
 }
 
 export interface ArticleListItem {
+  headline_test?: { id: number; variants: { key: string; text: string }[] } | null;
+  scheduled_at?: string | null;
   id: number;
   headline: string;
   sub_headline: string | null;
@@ -87,6 +133,15 @@ export interface ArticleListItem {
   featured_image_alt: string | null;
   institution_name: string | null;
   institution_slug: string | null;
+  desk_id?: number | null;
+  desk_name?: string | null;
+  holder_id?: number | null;
+  holder_name?: string | null;
+  holder_role?: string | null;
+  holder_since?: string | null;
+  overdue?: boolean;
+  returned_note?: string | null;
+  trail?: { key: string; label: string; state: "done" | "current" | "todo" }[];
 }
 
 export interface Article extends ArticleListItem {
@@ -96,9 +151,17 @@ export interface Article extends ArticleListItem {
   blocks: ArticleBlock[];
   authors: ArticleAuthor[];
   rich_content: Record<string, unknown> | null;
+  rich_content_version?: number;
+  word_count?: number;
+  reading_time_minutes?: number;
   featured_image_url: string | null;
   featured_image_alt: string | null;
   featured_image_caption: string | null;
+  featured_image_credit?: string | null;
+  featured_image_id?: number | null;
+  featured_image_variants?: Record<string, string> | null;
+  featured_image_width?: number | null;
+  featured_image_height?: number | null;
   assigned_editor_id: number | null;
   homepage_position: string | null;
   featured_image_focal_x: number | null;
@@ -157,12 +220,22 @@ export interface Transaction {
   created_at: string;
 }
 
+export interface BookmarkArticle {
+  id: number;
+  headline: string;
+  slug: string;
+  kicker: string | null;
+  primary_category_id: number;
+  featured_image_url: string | null;
+}
+
 export interface Bookmark {
   id: number;
   article_id: number;
   folder_name: string;
   note: string | null;
   created_at: string;
+  article: BookmarkArticle | null;
 }
 
 export type ReactionType = "like" | "love" | "insightful" | "angry" | "sad" | "wow";
@@ -264,6 +337,7 @@ export interface Event {
   venue_name: string | null;
   is_virtual: boolean;
   is_active: boolean;
+  cover_image_url?: string | null;
   ticket_tiers: TicketTier[];
 }
 
@@ -345,6 +419,7 @@ export interface ClassifiedAd {
   location: string | null;
   status: string;
   views_count: number;
+  cover_image_url?: string | null;
   created_at: string;
 }
 
@@ -356,6 +431,7 @@ export interface Podcast {
   description: string | null;
   host_id: number;
   is_active: boolean;
+  cover_image_url?: string | null;
 }
 
 export interface PodcastEpisode {
@@ -364,6 +440,7 @@ export interface PodcastEpisode {
   title: string;
   slug: string;
   description: string | null;
+  audio_url?: string | null;
   episode_number: number | null;
   duration_seconds: number | null;
   published_at: string | null;
@@ -630,6 +707,7 @@ export interface Institution {
   organization_name: string;
   plan_id: number;
   seats_allowed: number;
+  seats_used?: number;
   is_active: boolean;
   domains: { id: number; domain_name: string }[];
 }
@@ -801,4 +879,51 @@ export interface Institution {
   institution_type_id: number;
   district: string | null;
   is_active: boolean;
+}
+// ── নিউজরুম ওয়ার্কস্পেস (ধাপ ১) ──
+export interface WorkspaceSummary {
+  articles: Record<string, number>;
+  total_articles: number;
+  published_this_month: number;
+  total_views: number;
+  assignments: { active: number; overdue: number; completed: number };
+  pitches: Record<string, number>;
+  desk: null | {
+    queue: Record<string, number>;
+    assignments_overdue: number;
+    pending_pitches: number;
+    assigned_to_me: number;
+  };
+}
+
+export interface PagedArticles {
+  items: ArticleListItem[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export interface StatusHistoryEntry {
+  id: number;
+  article_id: number;
+  from_status: string | null;
+  to_status: string;
+  changed_by: number | null;
+  changed_by_name: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+export interface AssignmentListItem extends Assignment {
+  is_overdue: boolean;
+  assignee_name: string | null;
+  desk_name: string | null;
+  created_at: string | null;
+}
+
+export interface PagedAssignments {
+  items: AssignmentListItem[];
+  total: number;
+  skip: number;
+  limit: number;
 }

@@ -49,8 +49,8 @@ def evaluate_access(db: Session, article: Article, user: User | None) -> Access:
     if not user:
         return Access(locked=True, reason="login_required", remaining_free=0)
 
-    # স্টাফ (non-journalist এডিটর/অ্যাডমিন) পুরোটা পড়তে পারবে
-    if not user.is_journalist:
+    # সম্পাদকীয় স্টাফ (রোল/পারমিশন থেকে) পুরোটা পড়তে পারবে — সাধারণ রিডার নয়
+    if user.has_permission("articles.read_paywalled"):
         return Access(locked=False)
 
     # আর্টিকেলের নিজের লেখক পুরোটা পড়তে পারবে

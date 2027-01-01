@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { formatDate } from "@/lib/utils";
 import type { ArticleListItem } from "@/types";
 import InstitutionBadge from "@/components/common/InstitutionBadge";
+import { useHeadlineTest } from "@/hooks/useHeadlineTest";
 
 interface ArticleCardProps {
   article: ArticleListItem;
@@ -10,12 +11,13 @@ interface ArticleCardProps {
 }
 
 export default function ArticleCard({ article, variant = "default" }: ArticleCardProps) {
+  const hl = useHeadlineTest(article.headline, article.headline_test);
   if (variant === "text-only") {
     return (
       <article className="article-card article-card-text-only">
         {article.is_breaking && <span className="badge-breaking">ব্রেকিং</span>}
-        <h4>
-          <Link to={`/articles/${article.slug}`}>{article.headline}</Link>
+        <h4 ref={hl.ref as React.RefObject<HTMLHeadingElement>}>
+          <Link to={`/articles/${article.slug}`} onClick={hl.onClick}>{hl.text}</Link>
         </h4>
         <div className="article-meta">
           {article.published_at && <span>{formatDate(article.published_at)}</span>}
@@ -38,8 +40,8 @@ export default function ArticleCard({ article, variant = "default" }: ArticleCar
       <div className="article-card-body">
         <InstitutionBadge name={article.institution_name} slug={article.institution_slug} />
         {article.kicker && <p className="kicker">{article.kicker}</p>}
-        <h3>
-          <Link to={`/articles/${article.slug}`}>{article.headline}</Link>
+        <h3 ref={hl.ref as React.RefObject<HTMLHeadingElement>}>
+          <Link to={`/articles/${article.slug}`} onClick={hl.onClick}>{hl.text}</Link>
         </h3>
         {article.sub_headline && variant === "default" && (
           <p className="article-card-subheadline">{article.sub_headline}</p>

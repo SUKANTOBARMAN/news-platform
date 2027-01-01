@@ -77,6 +77,7 @@ class EventOut(BaseModel):
     venue_name: str | None = None
     is_virtual: bool
     is_active: bool
+    cover_image_url: str | None = None
     ticket_tiers: list[TicketTierOut] = []
 
 
@@ -187,3 +188,59 @@ class SyndicatedArticleOut(BaseModel):
     partner_id: int
     status: str
     synced_at: datetime | None = None
+
+class EventUpdate(BaseModel):
+    title: str | None = None
+    slug: str | None = None
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+    venue_name: str | None = None
+    is_virtual: bool | None = None
+    is_active: bool | None = None
+
+
+class TicketTierUpdate(BaseModel):
+    tier_name: str | None = None
+    price: float | None = None
+    quantity_available: int | None = None
+
+
+class FactCheckUpdate(BaseModel):
+    article_id: int | None = None
+    claim: str | None = None
+    claimant: str | None = None
+    rating: str | None = None
+    review_body: str | None = None
+
+
+class CorrectionUpdate(BaseModel):
+    editor_note: str | None = None
+    original_text: str | None = None
+    corrected_text: str | None = None
+    correction_type: str | None = None
+    is_significant: bool | None = None
+
+
+class SocialAccountUpdate(BaseModel):
+    account_handle: str | None = None
+    access_token: str | None = None
+    is_active: bool | None = None
+
+
+class SocialPostUpdate(BaseModel):
+    custom_text: str | None = None
+    social_account_id: int | None = None
+
+
+class WireSourceUpdate(BaseModel):
+    name: str | None = None
+    source_type: str | None = None
+    api_endpoint: str | None = None
+    is_active: bool | None = None
+
+
+class SyndicationPartnerUpdate(BaseModel):
+    partner_name: str | None = None
+    content_delay_hours: int | None = None
+    revenue_share_percentage: float | None = None
+    is_active: bool | None = None

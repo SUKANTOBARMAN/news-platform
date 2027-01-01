@@ -24,15 +24,24 @@ import { ImageGallery } from "@/components/editor/extensions/ImageGalleryNode";
 import { PullQuote } from "@/components/editor/extensions/PullQuote";
 import { SlashCommand } from "@/components/editor/extensions/SlashCommand";
 import { SocialEmbed } from "@/components/editor/extensions/SocialEmbed";
+import { PhoneticInput } from "@/components/editor/extensions/PhoneticInput";
+import { Suggestions, SuggestionAdd, SuggestionDelete } from "@/components/editor/extensions/Suggestions";
+import { BeforeAfter } from "@/components/editor/extensions/BeforeAfter";
+import { RelatedCard } from "@/components/editor/extensions/RelatedCard";
+import { FactCheckMark } from "@/components/editor/extensions/FactCheck";
+import { SpellCheck } from "@/components/editor/extensions/SpellCheck";
+import { Callout } from "@/components/editor/extensions/Callout";
+import { PasteAndDrop, type PasteAndDropOptions } from "@/components/editor/extensions/PasteAndDrop";
 import { Citation } from "@/components/editor/extensions/Citation";
 import { EditorialCommentMark } from "@/components/editor/extensions/EditorialCommentMark";
 
 const lowlight = createLowlight(common);
 
 /** node/mark specs যা এডিটিং ও রিড-অনলি রেন্ডারিং দুই জায়গাতেই দরকার (renderHTML/parseHTML আছে, কিন্তু কোনো ProseMirror plugin না)। */
-function getSharedExtensions() {
+function getSharedExtensions(collab = false) {
   return [
-    StarterKit.configure({ paragraph: false, codeBlock: false, link: false, underline: false }),
+    // সহ-সম্পাদনায় undo/redo Yjs-এর নিজস্ব (শুধু নিজের পরিবর্তন ফেরায়)
+    StarterKit.configure({ paragraph: false, codeBlock: false, link: false, underline: false, ...(collab ? { undoRedo: false } : {}) }),
     DropCapParagraph,
     Underline,
     TextStyle,
@@ -55,15 +64,23 @@ function getSharedExtensions() {
     TableHeader,
     TableCell,
     Citation,
+    Callout,
+    RelatedCard,
+    BeforeAfter,
+    SuggestionAdd,
+    SuggestionDelete,
   ];
 }
 
 /** ইন্টার‍্যাক্টিভ এডিটরে ব্যবহারের জন্য -- SlashCommand-সহ পূর্ণ লিস্ট। */
-export function getEditorExtensions() {
+export function getEditorExtensions(collab = false) {
   return [
-    ...getSharedExtensions(),
-    Placeholder.configure({ placeholder: "লেখো..." }),
+    ...getSharedExtensions(collab),
+    Placeholder.configure({ placeholder: "সংবাদের মূল অংশ লেখো… ('/' চাপলে ইনসার্ট মেনু)" }),
     SlashCommand,
+    PhoneticInput,
+    Suggestions,
+    SpellCheck,
   ];
 }
 
@@ -77,6 +94,11 @@ export function getReadOnlyExtensions() {
   return getSharedExtensions();
 }
 
-export function getEditorOnlyExtensions() {
-  return [...getEditorExtensions(), EditorialCommentMark];
+export function getEditorOnlyExtensions(paste?: Partial<PasteAndDropOptions>, collab = false) {
+  return [
+    ...getEditorExtensions(collab),
+    EditorialCommentMark,
+    FactCheckMark,
+    PasteAndDrop.configure({ uploadImage: paste?.uploadImage ?? null, onError: paste?.onError ?? null, onInfo: paste?.onInfo ?? null }),
+  ];
 }

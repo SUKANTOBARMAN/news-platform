@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "@/pages/public/billing.css"
+import EmptyState from "@/components/common/EmptyState";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import PlanCard from "@/components/common/PlanCard";
@@ -27,7 +28,7 @@ export default function SubscriptionPlansPage() {
   return (
     <div>
       <h2>সাবস্ক্রিপশন প্ল্যান</h2>
-      <p>আনলিমিটেড আর্টিকেল, বিজ্ঞাপন-মুক্ত পড়ার অভিজ্ঞতা পেতে সাবস্ক্রাইব করো।</p>
+      <p className="page-description">আনলিমিটেড আর্টিকেল, বিজ্ঞাপন-মুক্ত পড়ার অভিজ্ঞতা পেতে সাবস্ক্রাইব করো।</p>
 
       {mySubscription && mySubscription.status === "active" && (
         <div className="info-banner">
@@ -52,7 +53,7 @@ export default function SubscriptionPlansPage() {
         ))}
       </div>
 
-      {plans && plans.length === 0 && <p>এখনো কোনো প্ল্যান যোগ করা হয়নি।</p>}
+      {plans && plans.length === 0 && <EmptyState title="এখনো কোনো প্ল্যান নেই" hint="প্ল্যান যোগ হলে এখানে দেখা যাবে।" />}
     </div>
   );
 }

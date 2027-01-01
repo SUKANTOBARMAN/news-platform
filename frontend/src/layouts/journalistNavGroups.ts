@@ -10,6 +10,7 @@ export const JOURNALIST_NAV_GROUPS: SidebarNavGroup[] = [
     id: "content",
     label: "কনটেন্ট",
     links: [
+      { to: "/editorial/articles", label: "আমার লেখা" },
       { to: "/editorial/articles/new", label: "নতুন আর্টিকেল" },
       { to: "/editorial/media", label: "মিডিয়া লাইব্রেরি" },
     ],
@@ -26,6 +27,7 @@ export const JOURNALIST_NAV_GROUPS: SidebarNavGroup[] = [
       { to: "/editorial/newsroom/desks", label: "ডেস্ক" },
       { to: "/editorial/newsroom/pitches", label: "স্টোরি পিচ" },
       { to: "/editorial/newsroom/my-assignments", label: "আমার অ্যাসাইনমেন্ট" },
+      { to: "/editorial/newsroom/assignments", label: "অ্যাসাইনমেন্ট বোর্ড" },
     ],
   },
   {

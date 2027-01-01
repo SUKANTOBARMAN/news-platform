@@ -83,3 +83,34 @@ export async function addMenuItem(
   });
   return data;
 }
+
+export async function listAdminPages(): Promise<CmsPage[]> {
+  const { data } = await apiClient.get<CmsPage[]>("/admin/settings/pages");
+  return data;
+}
+
+// ── Phase 3: মোছা / মেনু এডিট ──
+
+export async function deletePage(id: number): Promise<void> {
+  await apiClient.delete(`/admin/settings/pages/${id}`);
+}
+
+export async function deleteMenu(id: number): Promise<void> {
+  await apiClient.delete(`/admin/settings/menus/${id}`);
+}
+
+export async function updateMenuItem(
+  menuId: number,
+  itemId: number,
+  payload: { label?: string; url?: string | null; parent_id?: number | null; sort_order?: number; is_active?: boolean },
+): Promise<void> {
+  await apiClient.patch(`/admin/settings/menus/${menuId}/items/${itemId}`, payload);
+}
+
+export async function deleteMenuItem(menuId: number, itemId: number): Promise<void> {
+  await apiClient.delete(`/admin/settings/menus/${menuId}/items/${itemId}`);
+}
+
+export async function reorderMenuItems(menuId: number, itemIds: number[]): Promise<void> {
+  await apiClient.post(`/admin/settings/menus/${menuId}/reorder`, { item_ids: itemIds });
+}

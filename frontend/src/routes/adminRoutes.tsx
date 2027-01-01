@@ -14,7 +14,7 @@ import InvoiceDetailPage from "@/pages/admin/circulation/InvoiceDetail";
 import InvoicesIndexPage from "@/pages/admin/circulation/InvoicesIndex";
 import FeatureFlagsIndexPage from "@/pages/admin/flags/FeatureFlagsIndex";
 import MenuBuilderPage from "@/pages/admin/menus/MenuBuilder";
-import PageCreatePage from "@/pages/admin/pages/PageCreate";
+import PageEditorPage from "@/pages/admin/pages/PageEditor";
 import PagesIndexPage from "@/pages/admin/pages/PagesIndex";
 import TagsIndexPage from "@/pages/admin/tags/TagsIndex";
 import PlansIndexPage from "@/pages/admin/plans/PlansIndex";
@@ -37,6 +37,7 @@ import SocialAccountsIndexPage from "@/pages/admin/social/SocialAccountsIndex";
 import SyndicationPartnersIndexPage from "@/pages/admin/syndication/SyndicationPartnersIndex";
 import TipsIndexPage from "@/pages/admin/tips/TipsIndex";
 import InstitutionsIndexPages from "@/pages/admin/institutions/InstitutionsIndex";
+import AuditTrailPage from "@/pages/admin/audit/AuditTrail";
 
 export function AdminRoutes() {
   return (
@@ -45,7 +46,8 @@ export function AdminRoutes() {
 
       <Route path="settings" element={<SettingsIndexPage />} />
       <Route path="pages" element={<PagesIndexPage />} />
-      <Route path="pages/new" element={<PageCreatePage />} />
+      <Route path="pages/new" element={<PageEditorPage />} />
+      <Route path="pages/:id/edit" element={<PageEditorPage />} />
       <Route path="menus" element={<MenuBuilderPage />} />
 
       <Route path="categories" element={<CategoriesIndexPage />} />
@@ -85,6 +87,7 @@ export function AdminRoutes() {
 
       <Route path="deletion-requests" element={<DeletionRequestsIndexPage />} />
       <Route path="data-exports" element={<DataExportsIndexPage />} />
+      <Route path="audit" element={<AuditTrailPage />} />
       <Route path="activity-logs" element={<ActivityLogIndexPage />} />
       <Route path="webhooks" element={<WebhooksIndexPage />} />
       <Route path="social-accounts" element={<SocialAccountsIndexPage />} />

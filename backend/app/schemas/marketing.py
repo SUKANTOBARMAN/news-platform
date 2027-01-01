@@ -54,3 +54,9 @@ class PollOut(BaseModel):
 
 class PollVoteIn(BaseModel):
     poll_option_id: int
+
+class PollUpdate(BaseModel):
+    question: str | None = None
+    article_id: int | None = None
+    is_active: bool | None = None
+    options: list[PollOptionCreate] | None = None  # শুধু ভোট শুরুর আগে বদলানো যাবে

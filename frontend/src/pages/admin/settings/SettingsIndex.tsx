@@ -4,6 +4,7 @@ import "@/pages/admin/adminExtras.css"
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Loading from "@/components/common/Loading";
 import { useAllSettings, useUpsertSetting } from "@/hooks/admin/useSettingsAdmin";
+import { useToast } from "@/components/common/UiFeedback";
 
 const COMMON_KEYS = [
   { key: "site_name", label: "সাইটের নাম" },
@@ -15,6 +16,7 @@ const COMMON_KEYS = [
 export default function SettingsIndexPage() {
   const { data: settings, isLoading, isError } = useAllSettings();
   const upsertMutation = useUpsertSetting();
+  const toast = useToast();
 
   const [values, setValues] = useState<Record<string, string>>({});
 
@@ -28,7 +30,13 @@ export default function SettingsIndexPage() {
   }
 
   function handleSave(key: string) {
-    upsertMutation.mutate({ key, value: getValue(key), isPublic: true });
+    upsertMutation.mutate(
+      { key, value: getValue(key), isPublic: true },
+      {
+        onSuccess: () => toast.success("সেটিং সংরক্ষিত হয়েছে"),
+        onError: () => toast.error("সংরক্ষণ করা যায়নি"),
+      },
+    );
   }
 
   if (isLoading) return <Loading />;
@@ -37,6 +45,7 @@ export default function SettingsIndexPage() {
   return (
     <div className="admin-index-page">
       <h2>সাইট সেটিংস</h2>
+      <p className="settings-hint">প্রতিটি ঘর আলাদাভাবে সেভ হয়। পরিবর্তন সঙ্গে সঙ্গে পাবলিক সাইটে দেখা যাবে।</p>
 
       <div className="settings-form">
         {COMMON_KEYS.map(({ key, label }) => (
@@ -56,7 +65,6 @@ export default function SettingsIndexPage() {
         ))}
       </div>
 
-      {upsertMutation.isSuccess && <p className="info-banner">সেভ হয়েছে!</p>}
     </div>
   );
 }

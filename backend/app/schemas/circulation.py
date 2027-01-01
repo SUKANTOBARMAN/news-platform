@@ -54,3 +54,15 @@ class InvoiceOut(BaseModel):
     total_amount: float
     status: str
     items: list[InvoiceItemOut] = []
+
+class ContractUpdate(BaseModel):
+    payment_type: str | None = None
+    rate_amount: float | None = None
+    currency: str | None = None
+    is_active: bool | None = None
+
+
+class InvoiceUpdate(BaseModel):
+    period_start: date | None = None
+    period_end: date | None = None
+    items: list[InvoiceItemCreate] | None = None

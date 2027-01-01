@@ -33,10 +33,51 @@
 .audio-embed-label { font-size: 0.85rem; color: #555; margin: 0 0 0.6rem; }
 .audio-embed-block audio { width: 100%; }
 
-.social-embed-placeholder { display: flex; align-items: center; gap: 0.75rem; background-color: var(--color-surface-sunken); border: 1px solid var(--color-border); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
-.social-embed-icon { font-size: 1.5rem; }
-.social-embed-link { font-size: 0.875rem; word-break: break-all; color: #1a0dab; }
 
 .image-gallery-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
 .image-gallery-block .gallery-item { margin: 0; }
 .gallery-empty { color: var(--color-text-faint); font-style: italic; }
+/* কলআউট / তথ্যবাক্স (এডিটর ও পাঠক — দুই জায়গায়) */
+.callout-box, .editor-content-area .ProseMirror aside[data-type="callout"], .article-rich-content aside[data-type="callout"] { border-left: 4px solid #a4161a; background: #f6f4ee; padding: 0.8rem 1.1rem; margin: 1.2rem 0; border-radius: 2px; }
+aside[data-type="callout"][data-tone="info"] { border-left-color: #1d5fa6; background: #eef4fb; }
+aside[data-type="callout"][data-tone="warning"] { border-left-color: #c98a12; background: #fdf6e7; }
+aside[data-type="callout"][data-tone="note"] { border-left-color: #555; background: #f2f2f0; }
+aside[data-type="callout"][data-tone="success"] { border-left-color: #2f7d4f; background: #edf7f1; }
+aside[data-type="callout"] > :first-child { margin-top: 0; }
+aside[data-type="callout"] > :last-child { margin-bottom: 0; }
+
+/* ছবির বিন্যাস (এডিটর ও পাঠক-পাতা দুই জায়গায়) */
+.editor-content-area figure[data-type="article-image"],
+.article-rich-content figure[data-type="article-image"] { margin: 1.2rem auto; }
+.article-rich-content .img-align-left { float: left; margin: .3rem 1.2rem .8rem 0 !important; max-width: 60%; }
+.article-rich-content .img-align-right { float: right; margin: .3rem 0 .8rem 1.2rem !important; max-width: 60%; }
+.article-rich-content .img-align-center { clear: both; }
+.article-rich-content .img-align-wide { width: calc(100% + 6rem) !important; margin-left: -3rem !important; max-width: none; clear: both; }
+@media (max-width: 700px) {
+  .article-rich-content .img-align-left, .article-rich-content .img-align-right { float: none; max-width: 100%; width: 100% !important; margin: 1rem 0 !important; }
+  .article-rich-content .img-align-wide { width: 100% !important; margin-left: 0 !important; }
+}
+/* টেবিল কলাম resize হ্যান্ডেল */
+.ProseMirror .column-resize-handle { position:absolute; right:-2px; top:0; bottom:-2px; width:4px; background:#4a7bd0; pointer-events:none; }
+.ProseMirror.resize-cursor { cursor: col-resize; }
+.ProseMirror table { table-layout: fixed; }
+.ProseMirror td, .ProseMirror th { position: relative; }
+.tableWrapper { overflow-x: auto; }
+
+/* এটাও পড়ুন কার্ড */
+.related-card{margin:1rem 0;border:1px solid #d9d4c7;border-left:4px solid #b01e1e;background:#faf8f1;border-radius:6px}
+.related-card .rc-link{display:flex;gap:.8rem;align-items:center;padding:.6rem;text-decoration:none;color:inherit}
+.related-card .rc-img{width:96px;height:64px;object-fit:cover;border-radius:4px;flex:none}
+.related-card .rc-text{display:flex;flex-direction:column;gap:.15rem}
+.related-card .rc-label{font-size:.72rem;font-weight:700;color:#b01e1e}
+.related-card .rc-title{font-weight:700;line-height:1.35}
+.ProseMirror-selectednode.related-card{outline:2px solid #2d5be3}
+
+/* আগে–পরে */
+.before-after{margin:1.2rem 0}
+.before-after .ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.before-after .ba-pane{position:relative}
+.before-after .ba-pane img{width:100%;display:block;border-radius:6px}
+.before-after .ba-label{position:absolute;left:.5rem;top:.5rem;background:rgba(0,0,0,.7);color:#fff;font-size:.75rem;padding:.1rem .5rem;border-radius:4px}
+.before-after figcaption{font-size:.8rem;font-style:italic;text-align:center;margin-top:.4rem;color:#666}
+@media (max-width:600px){.before-after .ba-grid{grid-template-columns:1fr}}

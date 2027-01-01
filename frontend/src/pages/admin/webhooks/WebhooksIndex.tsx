@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common/UiFeedback";
 import { useState } from "react";
 import "@/pages/admin/adminExtras.css"
 
@@ -21,6 +22,7 @@ const EVENT_TYPES = [
 ];
 
 export default function WebhooksIndexPage() {
+  const confirm = useConfirm();
   const { data: webhooks, isLoading, isError } = useWebhooks();
   const createMutation = useCreateWebhook();
   const toggleMutation = useToggleWebhook();
@@ -44,8 +46,8 @@ export default function WebhooksIndexPage() {
     );
   }
 
-  function handleDelete(id: number, name: string) {
-    if (window.confirm(`"${name}" ওয়েবহুকটা কি সত্যিই ডিলিট করতে চাও?`)) {
+  async function handleDelete(id: number, name: string) {
+    if (await confirm({ title: "ওয়েবহুক ডিলিট করবেন?", message: `"${name}" ওয়েবহুকটা মুছে ফেলা হবে।`, confirmLabel: "মুছে ফেলুন" })) {
       deleteMutation.mutate(id);
     }
   }

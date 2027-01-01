@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.crud import apply_update, get_or_404
 from app.api.deps import get_current_user, get_db
 from app.models.article import Article
 from app.models.integrity import ArticleCorrection, FactCheck
@@ -309,3 +310,129 @@ def sync_syndicated_article(syndicated_id: int, db: Session = Depends(get_db)):
 def list_article_syndications(article_id: int, db: Session = Depends(get_db)):
     stmt = select(SyndicatedArticle).where(SyndicatedArticle.article_id == article_id)
     return list(db.scalars(stmt))
+
+
+# ── Phase 3: Update / Delete ──
+from app.schemas.integrity import (  # noqa: E402
+    CorrectionUpdate, FactCheckUpdate, SocialAccountUpdate, SocialPostUpdate,
+    SyndicationPartnerUpdate, WireSourceUpdate,
+)
+
+
+@router.get("/fact-checks/{fc_id}", response_model=FactCheckOut)
+def get_fact_check(fc_id: int, db: Session = Depends(get_db)):
+    return get_or_404(db, FactCheck, fc_id, "ফ্যাক্ট-চেক পাওয়া যায়নি")
+
+
+@router.patch("/fact-checks/{fc_id}", response_model=FactCheckOut)
+def update_fact_check(fc_id: int, payload: FactCheckUpdate, db: Session = Depends(get_db)):
+    fc = get_or_404(db, FactCheck, fc_id, "ফ্যাক্ট-চেক পাওয়া যায়নি")
+    if payload.article_id is not None:
+        get_or_404(db, Article, payload.article_id, "আর্টিকেল পাওয়া যায়নি")
+    apply_update(fc, payload)
+    db.commit()
+    db.refresh(fc)
+    return fc
+
+
+@router.delete("/fact-checks/{fc_id}", status_code=204)
+def delete_fact_check(fc_id: int, db: Session = Depends(get_db)):
+    fc = get_or_404(db, FactCheck, fc_id, "ফ্যাক্ট-চেক পাওয়া যায়নি")
+    db.delete(fc)
+    db.commit()
+
+
+@router.patch("/corrections/{corr_id}", response_model=CorrectionOut)
+def update_correction(corr_id: int, payload: CorrectionUpdate, db: Session = Depends(get_db)):
+    c = get_or_404(db, ArticleCorrection, corr_id, "সংশোধনী পাওয়া যায়নি")
+    apply_update(c, payload)
+    db.commit()
+    db.refresh(c)
+    return c
+
+
+@router.delete("/corrections/{corr_id}", status_code=204)
+def delete_correction(corr_id: int, db: Session = Depends(get_db)):
+    c = get_or_404(db, ArticleCorrection, corr_id, "সংশোধনী পাওয়া যায়নি")
+    db.delete(c)
+    db.commit()
+
+
+@router.patch("/social-accounts/{account_id}", response_model=SocialAccountOut)
+def update_social_account(account_id: int, payload: SocialAccountUpdate, db: Session = Depends(get_db)):
+    a = get_or_404(db, SocialAccount, account_id, "অ্যাকাউন্ট পাওয়া যায়নি")
+    apply_update(a, payload)
+    db.commit()
+    db.refresh(a)
+    return a
+
+
+@router.patch("/social-posts/{post_id}", response_model=SocialPostOut)
+def update_social_post(post_id: int, payload: SocialPostUpdate, db: Session = Depends(get_db)):
+    p = get_or_404(db, SocialPost, post_id, "পোস্ট পাওয়া যায়নি")
+    if p.status == "posted":
+        raise HTTPException(status_code=409, detail="প্রকাশিত পোস্ট বদলানো যায় না")
+    if payload.social_account_id is not None:
+        get_or_404(db, SocialAccount, payload.social_account_id, "সোশ্যাল অ্যাকাউন্ট পাওয়া যায়নি")
+    apply_update(p, payload)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+@router.delete("/social-posts/{post_id}", status_code=204)
+def delete_social_post(post_id: int, db: Session = Depends(get_db)):
+    p = get_or_404(db, SocialPost, post_id, "পোস্ট পাওয়া যায়নি")
+    if p.status == "posted":
+        raise HTTPException(status_code=409, detail="প্রকাশিত পোস্ট মোছা যায় না")
+    db.delete(p)
+    db.commit()
+
+
+@router.patch("/wire-sources/{source_id}", response_model=WireSourceOut)
+def update_wire_source(source_id: int, payload: WireSourceUpdate, db: Session = Depends(get_db)):
+    w = get_or_404(db, WireSource, source_id, "সোর্স পাওয়া যায়নি")
+    apply_update(w, payload)
+    db.commit()
+    db.refresh(w)
+    return w
+
+
+@router.delete("/wire-sources/{source_id}", status_code=204)
+def delete_wire_source(source_id: int, db: Session = Depends(get_db)):
+    w = get_or_404(db, WireSource, source_id, "সোর্স পাওয়া যায়নি")
+    if db.scalar(select(WireIngestion.id).where(WireIngestion.wire_source_id == w.id).limit(1)):
+        w.is_active = False  # ইতিহাস আছে — নিষ্ক্রিয় করে রাখি
+        db.commit()
+        return
+    db.delete(w)
+    db.commit()
+
+
+@router.patch("/syndication-partners/{partner_id}", response_model=SyndicationPartnerOut)
+def update_syndication_partner(partner_id: int, payload: SyndicationPartnerUpdate, db: Session = Depends(get_db)):
+    p = get_or_404(db, SyndicationPartner, partner_id, "পার্টনার পাওয়া যায়নি")
+    apply_update(p, payload)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+@router.post("/syndication-partners/{partner_id}/rotate-key", response_model=SyndicationPartnerOut)
+def rotate_partner_key(partner_id: int, db: Session = Depends(get_db)):
+    p = get_or_404(db, SyndicationPartner, partner_id, "পার্টনার পাওয়া যায়নি")
+    p.api_key = secrets.token_hex(24)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+@router.delete("/syndication-partners/{partner_id}", status_code=204)
+def delete_syndication_partner(partner_id: int, db: Session = Depends(get_db)):
+    p = get_or_404(db, SyndicationPartner, partner_id, "পার্টনার পাওয়া যায়নি")
+    if db.scalar(select(SyndicatedArticle.id).where(SyndicatedArticle.partner_id == p.id).limit(1)):
+        p.is_active = False
+        db.commit()
+        return
+    db.delete(p)
+    db.commit()
